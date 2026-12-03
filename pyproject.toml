@@ -1,0 +1,34 @@
+[project]
+name = "fuel-records"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+    "apps/*",
+    "packages/*"
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "pytest-cov", "httpx",
+       "mypy", "debugpy", "python-dotenv"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# pytest-asyncio 配置：异步 fixture 默认使用的事件循环作用域（event loop scope）
+# 官方概念：事件循环是 asyncio 调度异步任务的核心对象；此项决定异步 fixture 复用同一个 loop 的层级。
+#          可选值共 5 个，与 pytest 的 scope 层级一致（源码 _ScopeName = Literal[...]）：
+#   "session"  整次 pytest 运行共用一个 loop —— 复用度最高，跨测试状态污染风险也最高
+#   "package"  每个 Python 包目录共用一个 loop
+#   "module"   每个测试模块（.py 文件）共用一个 loop
+#   "class"    每个测试类共用一个 loop
+#   "function" 每个测试函数各用一个全新 loop —— 隔离度最高
+# 注意区分：本项管"事件循环复用范围"，@pytest.fixture(scope=...) 管"fixture 实例缓存范围"，两者独立
+# 当前实现：取 "function" —— 每个测试独立 loop，避免异步资源跨测试串扰；
+#          且显式声明可消除 pytest-asyncio 1.4 关于"未来默认值变更"的 deprecation warning
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["apps/*/tests", "packages/*/tests"]
+markers = [
+    "smoke: 标记为冒烟测试，验证核心流程是否正常",
+]

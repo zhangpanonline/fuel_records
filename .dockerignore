@@ -1,0 +1,16 @@
+# 官方概念：.dockerignore 决定构建上下文里哪些文件不上传给 Docker daemon。
+# 当前实现：排除本地虚拟环境、前端依赖与构建产物、历史记录，避免镜像变胖与密钥泄漏。
+.git
+.history
+.workbuddy
+.venv
+.env
+frontend/node_modules
+frontend/dist
+frontend/android
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage*
+htmlcov
+*.log

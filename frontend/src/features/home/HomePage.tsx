@@ -1,0 +1,61 @@
+/** 九宫格首页 — 唯一总入口。三格真实（记账/油耗/文档），六格占位。只做分发，无业务逻辑。 */
+import { useNavigate } from 'react-router-dom'
+import AppHeader from '@/shared/ui/AppHeader'
+import Icon, { type IconName } from '@/shared/ui/Icon'
+import styles from './HomePage.module.css'
+
+type Cell = {
+  label: string
+  icon: IconName
+  path?: string
+}
+
+const cells: Cell[] = [
+  { label: '记账', icon: 'wallet', path: '/expense' },
+  { label: '油耗', icon: 'fuel', path: '/fuel' },
+  { label: '文档', icon: 'document', path: '/docs' },
+  { label: '统计', icon: 'chart' },
+  { label: '车辆', icon: 'car' },
+  { label: '分类', icon: 'tag' },
+  { label: '预测', icon: 'spark' },
+  { label: '备份', icon: 'backup' },
+  { label: '更多', icon: 'more' },
+]
+
+export default function HomePage() {
+  const navigate = useNavigate()
+
+  return (
+    <div className="page">
+      <AppHeader isHome />
+      <main className={styles.main}>
+        <p className={styles.tagline}>记录每一程，算清每一笔</p>
+        <div className={styles.grid}>
+          {cells.map((cell) =>
+            cell.path ? (
+              <button
+                key={cell.label}
+                data-home-cell={cell.label}
+                className={`${styles.cell} ${styles.active}`}
+                onClick={() => navigate(cell.path!)}
+              >
+                <Icon name={cell.icon} className={styles.icon} />
+                <span className={styles.label}>{cell.label}</span>
+              </button>
+            ) : (
+              <div
+                key={cell.label}
+                data-home-cell={cell.label}
+                className={`${styles.cell} ${styles.placeholder}`}
+                aria-disabled="true"
+              >
+                <Icon name={cell.icon} className={styles.icon} />
+                <span className={styles.label}>{cell.label}</span>
+              </div>
+            ),
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}

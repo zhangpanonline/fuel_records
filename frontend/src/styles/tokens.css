@@ -1,0 +1,68 @@
+/* 设计 token — 保留 v1 暖灰/靛紫基因，去掉毛玻璃、发光与呼吸动效 */
+
+:root {
+  /* 底色：暖灰（纯色，不用渐变） */
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-muted: #efeee9;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #5c5c5c;
+  --text-muted: #8a8a8a;
+
+  --border: rgba(0, 0, 0, 0.08);
+  --border-light: rgba(0, 0, 0, 0.04);
+
+  /* 主色：靛紫（保留色相，去掉 glow） */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: #eef2ff;
+  --on-accent: #ffffff;
+
+  /* 语义色 */
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  /* 阴影：轻，仅用于层次 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* 圆角与间距 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* 顶栏高度（含安全区） */
+  --header-h: 56px;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-muted: #242835;
+
+  --text-primary: #e8e8ed;
+  --text-secondary: #a8a8b4;
+  --text-muted: #757583;
+
+  --border: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.05);
+
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-soft: #262545;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  color-scheme: dark;
+}

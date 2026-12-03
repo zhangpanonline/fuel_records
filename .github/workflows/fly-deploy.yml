@@ -1,11 +1,11 @@
 name: Fly Deploy
 
+# 官方概念：GitHub Actions 的工作流触发器；push 到 main 即自动部署到 Fly.io。
+# 当前实现：v2 代码最终进入既有 v1 仓库，部署仍走旧 app 与旧域名，只替换代码和数据库。
 on:
   push:
     branches:
       - main
-    paths:
-      - 'backend/**'
 
 jobs:
   deploy:
@@ -14,8 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 官方概念：官方 action 安装 flyctl 命令行工具。
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
-      - run: cd backend && flyctl deploy --remote-only
+      # 官方概念：--remote-only 让远端构建，不依赖 GitHub runner 的 Docker 环境。
+      # 当前实现：Dockerfile 与 fly.toml 都在仓库根，因此不需要 cd 子目录。
+      - run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

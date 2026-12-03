@@ -1,0 +1,20 @@
+[project]
+name = "domain-expense"
+version = "0.1.0"
+description = "记账领域：分类树、支出记录、统计"
+requires-python = ">=3.14"
+dependencies = [
+    "fuel-core",
+    "pydantic>=2.14.3",
+    "sqlalchemy>=2.1.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/domain_expense"]
+
+[tool.uv.sources]
+fuel-core = { workspace = true }

@@ -1,0 +1,12 @@
+.body {
+  max-width: 480px;
+  margin: 0 auto;
+  padding-top: var(--space-4);
+}
+
+.placeholder {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}

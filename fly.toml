@@ -1,0 +1,29 @@
+# Fly.io 应用配置：v2 模块化单体后端（一个部署单元）。
+# 官方概念：fly.toml 描述 app 名、区域、构建方式与 HTTP 服务端口映射。
+# 当前实现：沿用既有 Fly app 与域名 fuel-records.fly.dev，只替换代码与数据库。
+
+app = 'fuel-records'
+primary_region = 'nrt'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+# 官方概念：[env] 放非敏感、可提交的配置；密钥走 flyctl secrets。
+# 当前实现：production 让 loguru 输出 JSON；其余为应用名与日志级别默认值。
+[env]
+  ENVIRONMENT = 'production'
+  WEB_APP_NAME = 'Fuel Records API'
+  LOG_LEVEL = 'INFO'
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1

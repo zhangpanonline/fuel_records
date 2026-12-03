@@ -1,0 +1,12 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - var(--header-h) - env(safe-area-inset-top, 0px));
+  border: none;
+  background: var(--surface);
+}

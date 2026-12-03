@@ -1,27 +1,33 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'fs'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath, URL } from 'node:url'
 
-// 读取 package.json 获取当前版本号
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'))
 
-// https://vite.dev/config/
+const alias = {
+  '@': fileURLToPath(new URL('./src', import.meta.url)),
+  '@fuel': fileURLToPath(new URL('./src/features/fuel', import.meta.url)),
+  '@expense': fileURLToPath(new URL('./src/features/expense', import.meta.url)),
+  '@docs': fileURLToPath(new URL('./src/features/docs', import.meta.url)),
+}
+
 export default defineConfig({
   plugins: [react()],
-  // 注入运行时版本号，供前端通过 import.meta.env.VITE_APP_VERSION 读取
+  resolve: { alias },
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version),
   },
-  build: {
-    sourcemap: false,
-  },
+  build: { sourcemap: false },
   server: {
-    // 开发时，将 /api 请求代理到后端
     proxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-      },
+      '/api': { target: 'http://localhost:8000', changeOrigin: true },
     },
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+    css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })

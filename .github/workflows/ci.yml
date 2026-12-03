@@ -10,6 +10,24 @@ jobs:
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
+
+    # 官方概念：services 会在 job 启动时拉起一次性容器，job 结束后自动销毁
+    # 当前实现：CI 原本没有数据库配置，集成测试因空连接串全红；这里起一个临时 PostgreSQL，不把线上连接串写进仓库
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fuel_records
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fuel_records"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,7 +39,24 @@ jobs:
       # 官方概念：--frozen 严格按 uv.lock 安装，lock 与 pyproject 不一致时直接失败
       # 当前实现：多包仓库必须 --all-packages，否则只同步根项目
       - run: uv sync --all-packages --frozen
-      - run: uv run pytest -q
+
+      # 官方概念：步骤级 env 注入进程环境变量，优先级高于 pydantic-settings 读取的 .env 文件
+      # 当前实现：prod/test 在 CI 中都指向本次 job 的临时库，只做连接验证，不触碰线上数据
+      - name: Apply migrations
+        working-directory: apps/api
+        env:
+          DB_PG_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+          DB_PG_URL_TEST: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+          ALEMBIC_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+        run: uv run alembic upgrade head
+
+      # 官方概念：环境变量作用于单个步骤，不污染其它 job；当前实现：测试与迁移连同一个临时库
+      - name: Run tests
+        env:
+          DB_PG_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+          DB_PG_URL_TEST: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+          ALEMBIC_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/fuel_records
+        run: uv run pytest -q
 
   frontend:
     name: Frontend lint/test/build

@@ -208,6 +208,14 @@
 开工前必读 **`SPEC/FRONTEND_API_CONTRACT.md`**（2026-11-17 立，阶段三后端改造的依据）：前端已定稿的 23 个接口（认证 3 + 油耗 9 + 记账 10 + 更新 1）逐条列了方法/路径/入参/出参/前端源码位置，含 6 卡时间口径、5 条对接风险（multi_summary mock 写死、UserInfo 字段差异、统一信封联动、POST /vehicles 状态码、双库 header）与逐条验收清单。方向是**后端照文档改接口适配前端**。
 
 - [x] **批 0 完成**（2026-11-18，commit `e906ae6`）：ADR-006（模块化单体 + 三域包边界）、ADR-007（全量异步化分批迁移）落档于 `SPEC/adr/`。批 0 前 `ec1ce96 STEP0` 已提交两份 SPEC 文档的批次重排决策。
+- [x] **上线部署完成**（2026-12-03）：
+  - v1 留存：在原仓库打 annotated tag `v1-legacy`（指向 `09324ab`）并推送 GitHub；v1 代码与数据仍可从该 tag 追溯。
+  - 仓库替换：把 v2 工作树覆盖进原 `fuel_records` 仓库（保留 `.git`、`.env`、`secrets/` 与本机工具目录），暂存区与 v2 逐文件一致；提交 `bbf12ec`，GitHub 主分支内容变为 v2。
+  - 部署：沿用旧 Fly app `fuel-records` 与域名 `fuel-records.fly.dev`，`flyctl deploy --remote-only` 成功（镜像 73MB，两台机器滚动更新）；生产密钥写入 DB_PG_URL / DB_PG_URL_TEST（v2 双库）、新 JWT_SECRET、SUPABASE_URL（APK 回源）。
+  - 冒烟：`smoke_prod.py` 通过（`/health` 200、`/api/v1/app/version` 返回 2.0.0/20000、`/auth/me` 与错误登录均 401 裸 detail）。
+  - APK：v2 前端用 v1 同一 keystore 构建签名（3.3MB），已上传旧 Supabase Storage 公共桶并验证 HTTP 200；新增 `/api/v1/app/apk` 流式代理。
+  - 修复：发现统一响应信封中间件会把二进制 APK 当 JSON 拆包导致 500（`json.loads(b'PK...')`），改为只处理 `application/json` 响应；新增流式放行回归测试，两个仓库各 5 passed。
+  - 已知限制：v2 前端仍未接入 `/app/version` 自动更新检查（契约 §4 已标注），APK 需手动安装；本次先保证下载通道可用。
 - [x] **上线部署准备完成**（2026-12-03，部署策略由用户变更：保留旧 Fly app / 域名与 Vercel，GitHub 仓库换成 v2 代码，数据库用 v2）：
   - 部署产物：`Dockerfile`（python:3.14-slim + 固定 uv 0.12.15 多阶段构建，`uv sync --frozen --all-packages --no-dev --no-editable`）、`.dockerignore`、`fly.toml`（app 沿用 `fuel-records`，区域 nrt，internal_port 8000）、`.github/workflows/fly-deploy.yml`（push main 远端构建）。密钥走 `flyctl secrets`，不进仓库。
   - 域名回退：前端 `DEFAULT_BASE_URL`、`.env.production`、CI 构建环境变量、线上冒烟脚本统一改回 `https://fuel-records.fly.dev`。

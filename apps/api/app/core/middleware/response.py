@@ -5,6 +5,8 @@ from typing import Any # 官方概念：typing 提供类型注解工具；Any �
 
 from fastapi import Request  # 官方概念：FastAPI 请求对象，封装 method/path/state 等请求信息
 from fastapi.responses import JSONResponse  # 官方概念：FastAPI 的 JSON 响应类，自动序列化 dict 并设置 Content-Type
+from starlette.responses import StreamingResponse  # 官方概念：Starlette 流式响应基类；FastAPI 的 StreamingResponse 继承它
+
 
 # 官方概念：frozenset 是不可变集合，适合做成员判断且不会误改；range(100,200) 覆盖所有 1xx 无 body 状态码
 # 当前实现：1xx + 204(No Content) + 304(Not Modified) 都没有响应体，不能包信封
@@ -19,11 +21,17 @@ async def unified_response(request: Request, call_next: Any) -> Any:
     # 官方概念：request.state 是请求级属性袋，中间件之间靠它传递标记
     # 当前实现：五条放行规则——
     #   非 /api/ 路径（前端静态资源等）；异常已被 handler 处理（错误响应是裸 {detail}，契约要求不套信封）；
-    #   流式响应（body_iterator 不能整体读入内存）；HEAD（按 HTTP 规范无 body）；无 body 状态码
+    #   流式响应（body_iterator 不能整体读入内存，APK 下载就是二进制流）；HEAD（按 HTTP 规范无 body）；无 body 状态码
+    # 官方概念：BaseHTTPMiddleware 会把下游响应包成内部类型，isinstance(StreamingResponse) 不一定成立；
+    #           Content-Type 是更稳的判别依据——只有 application/json 才值得拆包重封。
+    # 当前实现：APK 下载是 application/vnd.android.package-archive，直接放行。
+    content_type = response.headers.get("content-type", "")
     if (
         not request.url.path.startswith("/api/")
         or getattr(request.state, "exception_handled", False)
         or getattr(request.state, "is_stream", False)
+        or isinstance(response, StreamingResponse)
+        or not content_type.startswith("application/json")
         or request.method == "HEAD"
         or response.status_code in _NO_BODY_STATUS
     ):

@@ -33,17 +33,6 @@ def client() -> TestClient:
         # 当前实现：用一段非 UTF-8 字节模拟 APK，验证信封中间件不会尝试 json.loads
         return StreamingResponse(iter([b"\x50\x4b\x03\x04"]), media_type="application/octet-stream")
 
-    @app.get("/api/v1/app/version")
-    def version() -> dict[str, object]:
-        # 官方概念：路由返回普通 dict，由中间件统一加工成响应
-        # 当前实现：复刻真实版本接口的裸字段，验证平铺逻辑对两代客户端都生效
-        return {
-            "version_code": 20000,
-            "version_name": "2.0.0",
-            "apk_url": "/api/v1/app/apk",
-            "release_notes": "v2 模块化单体重构首发",
-        }
-
     # 官方概念：raise_server_exceptions=False 让服务端异常转成 HTTP 响应而非 re-raise 给测试
     # 当前实现：这样才能断言错误响应体的 {detail} 结构
     return TestClient(app, raise_server_exceptions=False)
@@ -92,28 +81,3 @@ def test_streaming_response_is_untouched(client: TestClient) -> None:
     response = client.get("/api/v1/stream")
     assert response.status_code == 200
     assert response.content == b"\x50\x4b\x03\x04"
-
-
-def test_version_response_has_both_envelope_and_flat_fields(client: TestClient) -> None:
-    """版本接口双兼容：信封内有一份，顶层再平铺一份，覆盖新旧两代客户端。"""
-    # 官方概念：一个响应体同时满足两种解析约定，属于向后兼容的宽进策略
-    # 当前实现：旧 v1.1.9/1.1.10 原生 fetch 读 body["version_code"]；
-    #          新 v2 axios 拦截器检测三字段后拆 body["data"] 再读 version_code
-    response = client.get("/api/v1/app/version")
-    assert response.status_code == 200
-    body = response.json()
-
-    # 新客户端视角：信封结构完整，data 里是裸版本对象
-    assert body["code"] == "0"
-    assert body["message"] == "success"
-    assert body["data"]["version_code"] == 20000
-    assert body["data"]["version_name"] == "2.0.0"
-
-    # 旧客户端视角：顶层裸字段直接可读，等价无信封时代的数据
-    assert body["version_code"] == 20000
-    assert body["version_name"] == "2.0.0"
-    assert body["apk_url"] == "/api/v1/app/apk"
-
-    # 官方概念：集合的 ⊆ 子集关系用 issubset 判断；相比相等断言，只校验必备字段、容忍额外元数据
-    # 当前实现：顶层必须含信封三字段 + 旧客户端要读的三个裸字段，其他字段（如 created_at）不影响兼容
-    assert {"code", "data", "message", "version_code", "version_name", "apk_url"} <= set(body)

@@ -28,6 +28,11 @@ import { versionToCode, checkUpdate, CURRENT_VERSION } from './upgrade'
 // 官方概念：被测试模块放在 vi.mock 之后 import，确保 mock 先生效（Vitest 会提升 vi.mock 调用）
 // 当前实现：导入纯函数与检查函数进行断言
 
+// 官方概念：模块级常量在 import 之后求值一次；用"当前版本码 +1"构造一个永远更高的远端版本
+// 当前实现：避免发版升版本后，测试里写死的 20001 反而不高于本地 CURRENT_VERSION（2.0.1），
+//           导致 available 断言退化成 latest——这正是本次 CI 失败的原因
+const NEWER_CODE = versionToCode(CURRENT_VERSION) + 1
+
 describe('versionToCode 版本号折算', () => {
   // 官方概念：表驱动测试用 it.each 把多组输入压缩成一个用例，参数按顺序填充占位符
   // 当前实现：覆盖 v1 约定的 MAJOR×10000 + MINOR×100 + PATCH 公式
@@ -57,8 +62,8 @@ describe('checkUpdate 版本检查', () => {
     // 当前实现：模拟信封已被 client 拆包后的裸数据（createApiClient 已被替换）
     mockGet.mockResolvedValue({
       data: {
-        version_code: 20001,
-        version_name: '2.0.1',
+        version_code: NEWER_CODE,
+        version_name: '9.9.9',
         apk_url: '/api/v1/app/apk',
         release_notes: '修复更新检查',
       },
@@ -73,8 +78,8 @@ describe('checkUpdate 版本检查', () => {
     expect(result).toEqual({
       status: 'available',
       info: {
-        version_code: 20001,
-        version_name: '2.0.1',
+        version_code: NEWER_CODE,
+        version_name: '9.9.9',
         apk_url: 'https://fuel-records.fly.dev/api/v1/app/apk',
         release_notes: '修复更新检查',
       },
@@ -89,8 +94,8 @@ describe('checkUpdate 版本检查', () => {
   it('apk_url 已是绝对地址时原样返回', async () => {
     mockGet.mockResolvedValue({
       data: {
-        version_code: 20001,
-        version_name: '2.0.1',
+        version_code: NEWER_CODE,
+        version_name: '9.9.9',
         apk_url: 'https://cdn.example.com/app.apk',
       },
     })

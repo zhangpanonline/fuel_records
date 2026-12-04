@@ -3,3 +3,8 @@
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20000, '2.0.0', '/api/v1/app/apk', 'v2 模块化单体重构首发'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.0');
+
+-- v2.0.1：修复登录页骨架假 token 导致登录后看不到历史数据的问题。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20001, '2.0.1', '/api/v1/app/apk', '修复登录后看不到历史数据：登录页接入真实认证接口'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.1');

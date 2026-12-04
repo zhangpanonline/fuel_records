@@ -43,3 +43,15 @@
   color: var(--text-muted);
   font-size: 12px;
 }
+
+/* 登录失败提示：用主题里的危险色变量，跟随明暗主题自动切换，避免硬编码颜色。 */
+.error {
+  margin: 0 0 var(--space-3);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg, rgba(220, 38, 38, 0.1));
+  color: var(--danger, #dc2626);
+  font-size: 13px;
+  text-align: center;
+}
+

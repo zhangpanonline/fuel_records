@@ -4,7 +4,9 @@
 默认 base_url 为 v2 部署地址；脚本只读，不写生产数据。
 """
 
+import json  # 官方概念：标准库 JSON 解析；当前实现：读取仓库内 package.json 的权威版本号
 import sys  # 官方概念：标准库系统接口；当前实现：读取命令行 base_url
+from pathlib import Path  # 官方概念：标准库面向对象路径；当前实现：定位仓库根的版本文件
 
 import httpx  # 官方概念：同步 HTTP 客户端；当前实现：像真实前端一样发请求
 
@@ -13,6 +15,22 @@ DEFAULT_BASE = "https://fuel-records.fly.dev"
 
 HEADERS = {"X-Database": "prod"}
 # 官方概念：请求头常量；当前实现：冒烟走 prod 路由，但只发 GET 与错误的登录请求
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+# 官方概念：Path.parents 按层级取父目录；当前实现：从脚本位置回溯到仓库根（scripts→api→apps→root）
+
+
+def expected_version() -> tuple[str, int]:
+    """从仓库版本文件读期望版本，避免冒烟脚本硬编码后随发版变陈旧。"""
+    pkg = json.loads((REPO_ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
+    name = pkg["version"]
+    code = int(
+        (REPO_ROOT / "frontend" / "android" / "version.properties")
+        .read_text(encoding="utf-8")
+        .split("versionCode=", 1)[1]
+        .splitlines()[0]
+    )
+    return name, code
 
 
 def main() -> int:
@@ -29,9 +47,10 @@ def main() -> int:
         assert version.status_code == 200, version.text
         body = version.json()
         assert body["code"] == "0" and body["message"] == "success"
-        assert body["data"]["version_name"] == "2.0.0"
-        assert body["data"]["version_code"] == 20000
-        # 官方概念：成功响应是统一信封；当前实现：前端拦截器会拆包，冒烟直接断言信封结构
+        want_name, want_code = expected_version()
+        assert body["data"]["version_name"] == want_name, body["data"]
+        assert body["data"]["version_code"] == want_code, body["data"]
+        # 官方概念：成功响应是统一信封；当前实现：版本期望取自仓库版本文件，发版后不再硬编码失效
 
         apk = client.get("/api/v1/app/apk", headers={"Range": "bytes=0-1023"})
         assert apk.status_code in (200, 206), apk.text[:200]

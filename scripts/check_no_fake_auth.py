@@ -26,6 +26,10 @@ import sys
 # 官方概念：sys 是标准库的系统模块，sys.exit(n) 用退出码结束进程——0 成功、非 0 失败。
 # 当前实现：守护失败时 sys.exit(1) 让 CI 的这一步变红，从而阻断发版。
 
+import json
+# 官方概念：json 是标准库的 JSON 编解码模块，loads 把 JSON 字符串还原成 Python 对象。
+# 当前实现：读取 frontend/package.json 里的 version 字段，作为"产物应注入的版本"基准。
+
 # 官方概念：常量用全大写命名是 PEP 8 约定，表示"不应被修改的配置值"。
 # 当前实现：把"必须出现"和"禁止出现"的字符串集中成元组，便于维护、也便于测试复用。
 
@@ -96,6 +100,22 @@ def main() -> int:
             failed = True
         else:
             print(f"[OK]   无假登录标记：{marker}")
+
+    # 官方概念：json.loads 把 JSON 文本转成 dict；['version'] 取包版本号。
+    # 当前实现：Vite 在 build 时把 VITE_APP_VERSION 注入成 `X.Y.Z` 字面量；
+    #           若先改 version.properties 后改 package.json 再 build，产物里版本就会错位
+    #           （历史事故：manifest=2.0.2 但内嵌 CURRENT_VERSION=2.0.1）。
+    #           这里强制校验"产物含 package.json 的版本串"，构建顺序错了 CI 直接红。
+    pkg_path = repo_root / "frontend" / "package.json"
+    pkg_version = json.loads(pkg_path.read_text(encoding="utf-8"))["version"]
+    # 官方概念：格式化字符串把变量嵌入文本；这里拼出 Vite 注入的字面量形态 `2.0.3`。
+    # 当前实现：minify 后常量赋值为反引号模板字面量，搜 `X.Y.Z` 即可确认注入的是当前版本。
+    version_literal = f"`{pkg_version}`"
+    if version_literal in bundle:
+        print(f"[OK]   产物注入版本与 package.json 一致：{pkg_version}")
+    else:
+        print(f"[FAIL] 产物未注入当前版本 {pkg_version}（搜不到 {version_literal}）——疑似改版本后未重新 build")
+        failed = True
 
     # 当前实现：汇总结果——任一失败返回 1 让 CI 变红，全部通过返回 0。
     if failed:

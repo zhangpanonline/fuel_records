@@ -216,6 +216,12 @@
   - APK：v2 前端用 v1 同一 keystore 构建签名（3.3MB），已上传旧 Supabase Storage 公共桶并验证 HTTP 200；新增 `/api/v1/app/apk` 流式代理。
   - 修复：发现统一响应信封中间件会把二进制 APK 当 JSON 拆包导致 500（`json.loads(b'PK...')`），改为只处理 `application/json` 响应；新增流式放行回归测试，两个仓库各 5 passed。
   - 已知限制：v2 前端仍未接入 `/app/version` 自动更新检查（契约 §4 已标注），APK 需手动安装；本次先保证下载通道可用。
+- [x] **自动更新链路收口**（2026-12-04）：
+  - 根因：v1 客户端的版本检查用原生 `fetch`，不带 `X-Database` 头；通用 `get_db` 默认 test 库，导致 `/api/v1/app/version` 返回「暂无可用版本」并回退旧 Supabase 的 1.1.x 记录，绝不弹更新。
+  - 修复：新增 `get_release_db`（默认 prod，仅显式 `X-Database: test` 切测试库），`/app/version` 与 `/app/apk` 改用它；旧库删除不影响更新链路。
+  - APK 入库：新增 `app_artifacts` 表（`b7c4e1a92d30` 迁移，bytea 存已签名包），`/app/apk` 直接从 v2 prod 库流式返回；`upload_apk.py` 改为显式 `DB_PG_URL` 的 UPSERT，移除 `SUPABASE_URL` 配置与回源代码。
+  - 版本号：`frontend/android/version.properties` 补为 `versionCode=20000` / `versionName=2.0.0`，与前端包版本及 `app_versions` 记录一致；同 keystore 重签后二进制头 `PK\x03\x04` 与证书指纹不变。
+  - 验证：后端 31 passed（含新增产物表测试）；`smoke_prod.py` 改为**不带 header** 调版本接口并校验 APK ZIP 头，确保模拟真实 v1 客户端。
 - [x] **上线部署准备完成**（2026-12-03，部署策略由用户变更：保留旧 Fly app / 域名与 Vercel，GitHub 仓库换成 v2 代码，数据库用 v2）：
   - 部署产物：`Dockerfile`（python:3.14-slim + 固定 uv 0.12.15 多阶段构建，`uv sync --frozen --all-packages --no-dev --no-editable`）、`.dockerignore`、`fly.toml`（app 沿用 `fuel-records`，区域 nrt，internal_port 8000）、`.github/workflows/fly-deploy.yml`（push main 远端构建）。密钥走 `flyctl secrets`，不进仓库。
   - 域名回退：前端 `DEFAULT_BASE_URL`、`.env.production`、CI 构建环境变量、线上冒烟脚本统一改回 `https://fuel-records.fly.dev`。

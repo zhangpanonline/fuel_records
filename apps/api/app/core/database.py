@@ -121,3 +121,30 @@ async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
         # 官方概念：finally 无论正常/异常都执行，是资源清理的可靠位置
         # 当前实现：关闭会话，归还连接到连接池
         await session.close()
+
+
+async def get_release_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
+    """公开发布依赖：默认 prod，只有显式 X-Database: test 才切测试库。
+
+    官方概念：依赖函数可声明任意参数，FastAPI 自动注入 Request；生成器依赖用 yield 提供资源。
+    当前实现：v1 客户端的版本检查用原生 fetch，不带 X-Database 头；通用 get_db 默认 test
+              会让它读不到新版本记录（返回"暂无可用版本"）并回退旧 Supabase。发布信息属于
+              生产数据，所以这里把默认值反过来——无头/非法头走 prod，仅测试显式声明 test。
+    """
+    raw = request.headers.get("X-Database", "prod").strip().lower()
+    # 官方概念：str.strip().lower() 做请求头归一化；当前实现：只有精确 test 才切测试库
+    env: DatabaseEnv = "test" if raw == "test" else "prod"
+
+    session = get_session_factory(env)()
+    # 官方概念：会话工厂按环境产出 AsyncSession；当前实现：复用按 loop 分桶的引擎缓存
+    session.begin()
+
+    try:
+        yield session
+    except Exception:
+        await session.rollback()
+        raise
+    else:
+        await session.commit()
+    finally:
+        await session.close()

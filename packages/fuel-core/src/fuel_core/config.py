@@ -34,12 +34,8 @@ class WebSettings(BaseSettingsWithEnv):
         description="JWT 签名算法，解码时作为白名单",
         validation_alias="JWT_ALGORITHM",
     )
-    supabase_url: str = Field(
-        default="",
-        description="APK 回源用的 Supabase 项目地址",
-        validation_alias="SUPABASE_URL",
-    )
-    # 官方概念：validation_alias 让字段绕过 env_prefix 直接用无前缀的环境变量名；当前实现：兼容 v1 的 JWT_* 与 SUPABASE_URL 命名
+    # 官方概念：validation_alias 让字段绕过 env_prefix 直接用无前缀的环境变量名；当前实现：兼容 v1 的 JWT_* 命名
+    # 当前实现：APK 已改存 v2 库的 app_artifacts 表，旧的 SUPABASE_URL 回源配置已删除
 
     model_config = {"env_prefix": "WEB_"}
 

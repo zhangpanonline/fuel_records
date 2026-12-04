@@ -24,13 +24,19 @@ def main() -> int:
         assert health.json()["status"] == "ok"
         # 官方概念：/health 非 /api/ 路径，不走信封；当前实现：部署后第一个探针
 
-        version = client.get("/api/v1/app/version", headers=HEADERS)
+        # 官方概念：不传 header 模拟 v1 客户端原生 fetch；当前实现：公开版本接口必须默认 prod
+        version = client.get("/api/v1/app/version")
         assert version.status_code == 200, version.text
         body = version.json()
         assert body["code"] == "0" and body["message"] == "success"
         assert body["data"]["version_name"] == "2.0.0"
         assert body["data"]["version_code"] == 20000
         # 官方概念：成功响应是统一信封；当前实现：前端拦截器会拆包，冒烟直接断言信封结构
+
+        apk = client.get("/api/v1/app/apk", headers={"Range": "bytes=0-1023"})
+        assert apk.status_code in (200, 206), apk.text[:200]
+        assert apk.content[:4] == b"PK\x03\x04", apk.content[:16]
+        # 官方概念：APK 是 ZIP 容器，头部固定 PK\x03\x04；当前实现：确认下载来自 v2 库里的真实签名包
 
         me = client.get("/api/v1/auth/me", headers=HEADERS)
         assert me.status_code == 401, me.text

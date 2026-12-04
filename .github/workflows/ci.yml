@@ -83,6 +83,13 @@ jobs:
           VITE_USE_MOCK: 'false'
           VITE_API_BASE_URL: 'https://fuel-records.fly.dev'
 
+      # 官方概念：脚本只用 Python 标准库，直接用 runner 自带的 python3，无需额外 setup。
+      # 当前实现：构建后扫描 dist，真登录标记必须在、假登录占位标记必须无——命中即 CI 红，
+      #           防止"骨架假登录"这类占位实现再次混过全绿测试上线（历史事故）。
+      - name: Guard against fake/placeholder login
+        run: python3 scripts/check_no_fake_auth.py
+        working-directory: .
+
   version:
     name: Tag / version_code consistency
     if: startsWith(github.ref, 'refs/tags/v')

@@ -1,4 +1,4 @@
-.PHONY: alembic-connect db-migrate db-upgrade db-release test frontend-test frontend-build check-version ci
+.PHONY: alembic-connect db-migrate db-upgrade db-release test frontend-test frontend-build frontend-guard check-version ci
 
 # 连接数据库并查看当前迁移版本（同时验证配置连通性）
 alembic-connect:
@@ -27,10 +27,14 @@ frontend-test:
 frontend-build:
 	cd frontend && VITE_USE_MOCK=false npm run build
 
+# 发版守护：扫描构建产物，确保真登录链路在、假登录占位代码不在（与 CI 同一脚本）
+frontend-guard:
+	uv run python scripts/check_no_fake_auth.py
+
 # 校验 tag / package.json / v2_release.sql 版本一致
 check-version:
 	uv run python apps/api/scripts/check_version.py $(tag)
 
-# 本地跑完整 CI 等价检查
-ci: test frontend-test frontend-build check-version
+# 本地跑完整 CI 等价检查（提交前必须跑，绿了才提交）
+ci: test frontend-test frontend-build frontend-guard check-version
 

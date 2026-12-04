@@ -16,9 +16,21 @@ function authClient() {
   })
 }
 
-export async function login(username: string, password: string): Promise<void> {
+/**
+ * 官方概念：async 函数返回 Promise，泛型参数 Promise<string> 表示 resolve 时携带字符串。
+ * 当前实现：登录成功后把后端签发的 access_token 落 localStorage，并把它返回给调用方——
+ *           上层必须用这个真 token 同步 Zustand store，否则 store 的 setToken 会把它覆盖成用户名。
+ */
+export async function login(username: string, password: string): Promise<string> {
+  // 官方概念：await 暂停执行直到 Promise resolve，const { data } 是对象解构语法取响应体。
+  // 当前实现：信封拆包拦截器已把 {code,data,message} 的 data 摊平，这里 data 就是 TokenResponse。
   const { data } = await authClient().post<TokenResponse>('/auth/login', { username, password })
+  // 官方概念：localStorage 是浏览器持久化存储，setItem 的键值在页面刷新后仍保留。
+  // 当前实现：把真 JWT 写入 fuel_token，后续每个领域 api 的 client() 都从这里读 Authorization 头。
   setToken(data.access_token)
+  // 官方概念：return 让 async 函数的 Promise resolve 为这个值。
+  // 当前实现：返回真 token 供上层同步 store，避免上层误用用户名当 token 覆盖 localStorage。
+  return data.access_token
 }
 
 export async function register(username: string, password: string): Promise<void> {

@@ -8,3 +8,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.0');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20001, '2.0.1', '/api/v1/app/apk', '修复登录后看不到历史数据：登录页接入真实认证接口'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.1');
+
+-- v2.0.2：修复真 token 被用户名覆盖导致登录后仍看不到数据的问题。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20002, '2.0.2', '/api/v1/app/apk', '修复登录后看不到数据：token 不再被用户名覆盖'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.2');

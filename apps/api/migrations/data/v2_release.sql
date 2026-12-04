@@ -13,3 +13,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.1');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20002, '2.0.2', '/api/v1/app/apk', '修复登录后看不到数据：token 不再被用户名覆盖'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.2');
+
+-- v2.0.3：修复设置页版本号与 APK manifest 不一致（上次构建顺序错位导致内嵌版本停留在 2.0.1）。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20003, '2.0.3', '/api/v1/app/apk', '修复设置页显示的版本号与安装包不一致'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.3');

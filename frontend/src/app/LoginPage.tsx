@@ -76,12 +76,15 @@ export default function LoginPage() {
     // 官方概念：进入提交态，按钮立即禁用。
     try {
       // 官方概念：try/catch/finally 是异步错误处理的标准结构，await 抛出的异常会进入 catch。
-      await apiLogin(username.trim(), password)
+      const token = await apiLogin(username.trim(), password)
       // 官方概念：await 暂停执行直到 Promise resolve；trim() 去掉用户名首尾空格，避免手误带空格登录失败。
-      // 当前实现：apiLogin 内部已经 setToken 落 localStorage，这里只需同步 Zustand store。
-      storeLogin(username.trim())
-      // 官方概念：调用 store 动作更新全局状态；这里传 username 仅作占位，真正的鉴权凭证是 localStorage 里的 JWT。
-      // 当前实现：store 的 token 字段语义弱（只用于 "有没有登录" 判断），token 真正来源仍是 client.ts 的 getToken()。
+      // 当前实现：apiLogin 返回后端签发的真 JWT，必须用它同步 store——之前误传用户名，
+      //           store 的 login 动作内部 setToken(username) 把 localStorage 里的真 JWT 覆盖成了 "zp"，
+      //           导致后续请求带 Authorization: Bearer zp → 后端 401 → 前端静默显示空数据。
+      storeLogin(token)
+      // 官方概念：调用 store 动作更新全局状态，参数必须与 localStorage 的真 token 一致。
+      // 当前实现：store 的 login 会 setToken(token) 写回 localStorage，传真 token 才是幂等写入；
+      //           传用户名会破坏鉴权凭证，这正是"能登录但看不到数据"的根因。
       navigate('/', { replace: true })
       // 官方概念：replace:true 用新页面替换历史栈顶，用户按返回键不会回到登录页。
     } catch (caught) {

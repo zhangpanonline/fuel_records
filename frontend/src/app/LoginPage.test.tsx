@@ -64,8 +64,9 @@ describe('LoginPage 真实登录', () => {
 
   it('提交时用输入的账号密码调用真实登录接口', async () => {
     // 官方概念：it 定义一个测试用例；async 因为要等异步提交流程。
-    loginMock.mockResolvedValue(undefined)
+    loginMock.mockResolvedValue('jwt-token-from-backend')
     // 官方概念：mockResolvedValue 让 mock 函数返回已 resolve 的 Promise，模拟接口成功。
+    // 当前实现：现在 login() 返回真 JWT，mock 也必须返回字符串，供上层同步 store。
     renderPage()
 
     fireEvent.change(screen.getByPlaceholderText('用户名'), { target: { value: '  zp  ' } })
@@ -82,6 +83,11 @@ describe('LoginPage 真实登录', () => {
     })
     expect(navigateMock).toHaveBeenCalledWith('/', { replace: true })
     // 当前实现：登录成功后跳转到首页且不保留历史记录。
+    // 官方概念：localStorage.getItem 读回写入的值，用于验证副作用（side effect）结果。
+    // 当前实现：回归测试——token 必须是后端返回的真 JWT，绝不能被用户名 "zp" 覆盖；
+    //           之前传用户名给 store.login 会把 fuel_token 写成 "zp"，导致后续请求 401、看不到数据。
+    expect(localStorage.getItem('fuel_token')).toBe('jwt-token-from-backend')
+    expect(localStorage.getItem('fuel_token')).not.toBe('zp')
   })
 
   it('登录接口抛错时显示后端返回的中文提示，且不跳转', async () => {

@@ -222,6 +222,11 @@
   - APK 入库：新增 `app_artifacts` 表（`b7c4e1a92d30` 迁移，bytea 存已签名包），`/app/apk` 直接从 v2 prod 库流式返回；`upload_apk.py` 改为显式 `DB_PG_URL` 的 UPSERT，移除 `SUPABASE_URL` 配置与回源代码。
   - 版本号：`frontend/android/version.properties` 补为 `versionCode=20000` / `versionName=2.0.0`，与前端包版本及 `app_versions` 记录一致；同 keystore 重签后二进制头 `PK\x03\x04` 与证书指纹不变。
   - 验证：后端 31 passed（含新增产物表测试）；`smoke_prod.py` 改为**不带 header** 调版本接口并校验 APK ZIP 头，确保模拟真实 v1 客户端。
+- [x] **v2 前端接入自动更新检查**（2026-12-04）：补齐此前"v2 不查更新"的限制，保证后续发版用户仍会自动收到提示。
+  - 服务层：`frontend/src/shared/api/upgrade.ts` 移植 v1 逻辑但**只走自家后端一条通道**（版本与 APK 都在 v2 prod 库，不再回退旧 Supabase）；`versionToCode` 折算、`checkUpdate` 判别联合（available/latest/error）严格区分"查成功无更新"与"查失败"，避免误报。
+  - 全局调度：`UpdateProvider.tsx` + `updateContext.ts`（拆文件避开 Fast Refresh 警告），冷启动查一次、回前台且距上次 >5 分钟再查；`providers.tsx` 挂载，`UpgradeModal.tsx` 四态交互（确认/进度/安装/失败重试）复用 v1 的 `ApkInstaller` 原生插件（v2 Android 工程已含）。
+  - 设置页：`SettingsPage.tsx` 把空壳"检查更新"接成真实 `triggerCheck()`，展示当前版本与反馈文案。
+  - 验证：前端 lint 0 warning / test **85 passed**（新增 upgrade 服务 8 + 弹窗 3）/ build 通过；后端 31 passed；同 keystore 重签 APK（3.3MB，`versionCode=20000`，证书 SHA-256 指纹不变），上传 v2 prod 后线上下载 SHA-256 与本地**完全一致**，`smoke_prod.py` 通过。
 - [x] **上线部署准备完成**（2026-12-03，部署策略由用户变更：保留旧 Fly app / 域名与 Vercel，GitHub 仓库换成 v2 代码，数据库用 v2）：
   - 部署产物：`Dockerfile`（python:3.14-slim + 固定 uv 0.12.15 多阶段构建，`uv sync --frozen --all-packages --no-dev --no-editable`）、`.dockerignore`、`fly.toml`（app 沿用 `fuel-records`，区域 nrt，internal_port 8000）、`.github/workflows/fly-deploy.yml`（push main 远端构建）。密钥走 `flyctl secrets`，不进仓库。
   - 域名回退：前端 `DEFAULT_BASE_URL`、`.env.production`、CI 构建环境变量、线上冒烟脚本统一改回 `https://fuel-records.fly.dev`。

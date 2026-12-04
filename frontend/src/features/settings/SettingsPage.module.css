@@ -70,6 +70,14 @@
   opacity: 0.5;
 }
 
+/* 官方概念：类选择器定义检查反馈文案样式
+   当前实现：版本检查后的提示（已是最新/检查失败），弱化显示 */
+.message {
+  margin: var(--space-2) var(--space-2) 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 .logout {
   width: 100%;
   padding: 12px;

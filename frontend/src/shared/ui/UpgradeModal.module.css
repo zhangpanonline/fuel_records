@@ -1,0 +1,102 @@
+/* 更新弹窗样式 — 覆盖全屏遮罩 + 居中卡片，沿用 v2 设计 token（无渐变/发光）。 */
+
+/* 官方概念：position:fixed 相对视口定位；inset:0 等价于 top/right/bottom/left 全 0，铺满屏幕
+   当前实现：遮罩盖住整个应用；z-index:100 高于顶栏(10)与分类弹窗(50) */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* 官方概念：max-width 限制卡片宽度；width:100% 在窄屏自适应；box-shadow 提供层次
+   当前实现：版本弹窗卡片，圆角与阴影沿用 v2 token */
+.modal {
+  width: 100%;
+  max-width: 340px;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+/* 官方概念：font-size/font-weight 控制字号字重；margin 控制外边距
+   当前实现：弹窗标题 */
+.title {
+  margin: 0 0 var(--space-3);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* 官方概念：line-height 控制行高，letter-spacing 控制字间距
+   当前实现：正文文案，次要文字色 */
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* 官方概念：小字号辅助文案
+   当前实现：发版说明，弱化的文字色 */
+.notes {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* 官方概念：height + border-radius + overflow:hidden 组成进度条轨道
+   当前实现：下载进度条底色 */
+.progressTrack {
+  height: 8px;
+  margin: var(--space-3) 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+/* 官方概念：transition 让宽度变化平滑，width 由内联 style 动态设置
+   当前实现：进度条填充色用主色 */
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* 官方概念：display:flex + gap 让按钮横向排列；justify-content:flex-end 右对齐
+   当前实现：弹窗底部操作区 */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+/* 官方概念：伪类选择器 :not() 排除某类元素
+   当前实现：两个按钮共用基础样式，用 :not 统一设置尺寸，再各自上色 */
+.actions button {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 官方概念：border 属性设置边框；当前实现：次要按钮描边样式 */
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+/* 官方概念：无边框实心按钮；当前实现：主要按钮用主色强调 */
+.primary {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}

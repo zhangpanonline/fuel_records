@@ -18,3 +18,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.2');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20003, '2.0.3', '/api/v1/app/apk', '修复设置页显示的版本号与安装包不一致'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.3');
+
+-- v2.0.4：修复 JWT 过期（24h）后 App 静默显示空白列表——401 时清 token 并引导重新登录。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20004, '2.0.4', '/api/v1/app/apk', '修复登录过期后加载不出数据：自动引导重新登录'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.4');

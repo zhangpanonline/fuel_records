@@ -3,14 +3,20 @@
  * 三个领域共用同一份传输层，但领域特有接口各自定义在自己的 api.ts。
  */
 
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
+import axios, { type AxiosError, type AxiosInstance, type AxiosRequestConfig } from 'axios'
 // 官方概念：axios 是第三方 HTTP 客户端库，支持浏览器/Node 发请求、拦截器、自动 JSON 序列化
-// 当前实现：AxiosInstance 是"可发请求的实例"类型；AxiosRequestConfig 是请求配置类型（baseURL/headers 等），领域要用它传配置
+// 当前实现：AxiosInstance 是"可发请求的实例"类型；AxiosRequestConfig 是请求配置类型（baseURL/headers 等），领域要用它传配置；
+//           AxiosError 用于把 unknown 异常收窄成带 response/status 的 HTTP 错误。
 
 // 后端只部署在 fly.io；地址可由 VITE_API_BASE_URL 覆盖（换地址无需改代码）
 const DEFAULT_BASE_URL = 'https://fuel-records.fly.dev'
 const DB_ENV_KEY = 'fuel_db_env'
 const TOKEN_KEY = 'fuel_token'
+
+/** 会话失效事件名：传输层不认识 React 路由，只发事件，由 app 层决定怎么跳登录页。 */
+export const SESSION_EXPIRED_EVENT = 'fuel:session-expired'
+/** 同一次页面会话里多个请求同时 401 只通知一次，避免重复跳转。 */
+let sessionExpiryNotified = false
 
 export function getBaseUrl(): string {
   return import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL
@@ -30,10 +36,17 @@ export function getToken(): string | null {
 
 export function setToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token)
+  // 重新登录后允许未来再次发生 401 时重新通知（重置一次性闸门）。
+  sessionExpiryNotified = false
 }
 
-export function clearToken(): void {
+/** 清除本地凭证；notify=true 时额外发会话失效事件（401 场景），让 UI 引导重新登录。 */
+export function clearToken(notify = false): void {
   localStorage.removeItem(TOKEN_KEY)
+  if (notify && !sessionExpiryNotified) {
+    sessionExpiryNotified = true
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+  }
 }
 
 export function isLoggedIn(): boolean {
@@ -67,6 +80,16 @@ export function createApiClient(config?: AxiosRequestConfig): AxiosInstance {
         response.data = body.data
       }
       return response
+    },
+    // 官方概念：onRejected 处理所有失败响应；这里识别 401（会话过期/未授权）并主动清理凭证。
+    // 当前实现：JWT 有效期 24h 且无续期，过期后每个数据请求都 401；原代码没有 401 处理，
+    //           列表页用 data ?? [] 静默显示空白——用户看到的"加载不出数据"由此而来。
+    //           现在统一在传输层：清 token + 发事件 → app 层跳登录页，让用户能重新登录。
+    (error: AxiosError) => {
+      if (error.response?.status === 401) {
+        clearToken(true)
+      }
+      return Promise.reject(error)
     },
   )
 

@@ -22,11 +22,19 @@ class UserLogin(BaseModel):
 
 
 class TokenOut(BaseModel):
-    """token 出参：前端 login() 只取 access_token。"""
+    """token 出参：access_token 用于业务请求，refresh_token 用于无感续期。"""
 
     access_token: str
     token_type: str = "bearer"
-    # 官方概念：默认值让字段可省；当前实现：契约要求返回 token_type，前端不读但必须存在
+    refresh_token: str = ""
+    # 官方概念：默认值让字段可省；当前实现：契约要求返回 token_type；refresh_token 默认空串兼容老调用方
+
+
+class RefreshTokenIn(BaseModel):
+    """续期请求体：用 refresh token 换一对新 token。"""
+
+    refresh_token: str
+    # 官方概念：入参只收 refresh token，不收用户 id——身份从 token 的 sub 解出，防伪造
 
 
 class UserOut(BaseModel):

@@ -41,6 +41,20 @@ def generate_access_token(user_id: int) -> str:
     # 官方概念：签名用密钥 + 固定算法；当前实现：算法从配置读取，解码时只允许这一个（防 alg=none 攻击）
 
 
+def generate_refresh_token(user_id: int) -> str:
+    """按 user_id 签发 refresh token（长有效期，仅用于换 access token）。"""
+    # 官方概念：refresh token 与 access token 用 type 字段区分，避免把 refresh token 当 access token 用
+    # 当前实现：sub 用字符串存用户 id，有效期由 jwt_refresh_expire_minutes 配置（默认 30 天）
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user_id),
+        "exp": now + timedelta(minutes=web_settings.jwt_refresh_expire_minutes),
+        "iat": now,
+        "type": "refresh",
+    }
+    return jwt.encode(payload, web_settings.jwt_secret, algorithm=web_settings.jwt_algorithm)
+
+
 def decode_access_token(token: str) -> dict:
     """校验签名与过期时间，返回 payload；失败抛 PyJWT 异常。"""
     # 官方概念：解码时必须显式传 algorithms 白名单，否则攻击者可改用 none 算法绕过校验

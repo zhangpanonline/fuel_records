@@ -23,3 +23,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.3');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20004, '2.0.4', '/api/v1/app/apk', '修复登录过期后加载不出数据：自动引导重新登录'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.4');
+
+-- v2.0.5：无感续期——新增 refresh token（30 天）与 /auth/refresh，access token 过期后自动续期重放请求。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20005, '2.0.5', '/api/v1/app/apk', '无感续期：登录过期后自动刷新令牌，无需重新登录'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.5');

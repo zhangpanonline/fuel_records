@@ -76,6 +76,46 @@ def test_register_login_and_me(client: TestClient) -> None:
     # 官方概念：登录只校验密码并签发新 token；当前实现：与注册返回的 token 不必相同
 
 
+def test_refresh_rotates_tokens(client: TestClient) -> None:
+    """refresh token 换行 token 对；用 access token 当 refresh token 必须拒绝。"""
+    username = f"refresh-{uuid.uuid4().hex[:10]}"
+    tokens = _register(client, username)
+    assert tokens["refresh_token"], "注册应返回 refresh_token"
+
+    refreshed = _data(
+        client.post(
+            "/api/v1/auth/refresh",
+            headers=HEADERS,
+            json={"refresh_token": tokens["refresh_token"]},
+        )
+    )
+    assert refreshed["access_token"] and refreshed["refresh_token"]
+    # 新 access token 能访问 /me
+    me = _data(
+        client.get(
+            "/api/v1/auth/me",
+            headers={**HEADERS, "Authorization": f"Bearer {refreshed['access_token']}"},
+        )
+    )
+    assert me["username"] == username
+
+    # access token 不能当 refresh token 用（type 校验）
+    wrong_type = client.post(
+        "/api/v1/auth/refresh",
+        headers=HEADERS,
+        json={"refresh_token": tokens["access_token"]},
+    )
+    assert wrong_type.status_code == 401 and "不合法" in wrong_type.json()["detail"]
+
+    # 伪造的 refresh token 也拒绝
+    forged = client.post(
+        "/api/v1/auth/refresh",
+        headers=HEADERS,
+        json={"refresh_token": tokens["refresh_token"][:-2] + "xx"},
+    )
+    assert forged.status_code == 401
+
+
 def test_token_guards(client: TestClient) -> None:
     """错误密码、篡改 token 与 alg=none 都返回 401 裸 detail。"""
     username = f"guard-{uuid.uuid4().hex[:10]}"

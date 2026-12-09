@@ -4,8 +4,10 @@ import {
   createApiClient,
   SESSION_EXPIRED_EVENT,
   getToken,
-  setToken,
+  getRefreshToken,
+  setTokens,
   clearToken,
+  setRefreshAdapterForTest,
 } from './client'
 
 // 官方概念：adapter 是 axios 的传输层钩子，替换它可模拟响应而不发真实网络请求
@@ -56,14 +58,17 @@ function rejectAdapter(status: number): AxiosAdapter {
 
 describe('会话过期（401）处理', () => {
   beforeEach(() => {
-    // 每个用例从"已登录"开始；setToken 同时重置一次性通知闸门。
-    setToken('valid-jwt')
+    // 每个用例从"已登录"开始；setTokens 同时重置一次性通知闸门。
+    // 不设 refresh adapter：refresh 请求因无 adapter 走真实网络会失败 → 触发清 token 路径。
+    setTokens('valid-jwt', '')
+    setRefreshAdapterForTest(undefined)
   })
   afterEach(() => {
     localStorage.clear()
+    setRefreshAdapterForTest(undefined)
   })
 
-  it('401 清掉本地 token 并派发会话失效事件', async () => {
+  it('无 refresh token 时 401 清掉本地 token 并派发会话失效事件', async () => {
     const onExpired = vi.fn()
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
 
@@ -89,7 +94,7 @@ describe('会话过期（401）处理', () => {
     window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
   })
 
-  it('并发多个 401 只派发一次会话失效事件', async () => {
+  it('无 refresh 时并发多个 401 只派发一次会话失效事件', async () => {
     const onExpired = vi.fn()
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
 
@@ -115,9 +120,129 @@ describe('会话过期（401）处理', () => {
     await client.get('/a').catch(() => undefined)
     expect(onExpired).toHaveBeenCalledTimes(1)
 
-    setToken('renewed-jwt') // 模拟用户重新登录
+    setTokens('renewed-jwt', '') // 模拟用户重新登录
     await client.get('/b').catch(() => undefined)
     expect(onExpired).toHaveBeenCalledTimes(2)
+    window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  })
+})
+
+describe('401 无感续期', () => {
+  beforeEach(() => {
+    setTokens('expired-jwt', 'valid-refresh')
+  })
+  afterEach(() => {
+    localStorage.clear()
+    setRefreshAdapterForTest(undefined)
+  })
+
+  it('401 后用 refresh token 换新 token 并重放请求，用户无感', async () => {
+    // 第一次请求 401，续期返回新 token 对，重放后成功
+    let calls = 0
+    const adapter: AxiosAdapter = (async (config) => {
+      calls += 1
+      const url = String(config.url || '')
+      if (url.includes('/auth/refresh')) {
+        return {
+          data: {
+            code: '0',
+            message: 'success',
+            data: { access_token: 'new-jwt', refresh_token: 'new-refresh', token_type: 'bearer' },
+          },
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+        } as never
+      }
+      if (calls === 1) {
+        throw { response: { status: 401, data: { detail: '过期' } }, config }
+      }
+      return {
+        data: { code: '0', message: 'success', data: { ok: true } },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      } as never
+    }) as AxiosAdapter
+
+    const client = createApiClient()
+    client.defaults.adapter = adapter
+    setRefreshAdapterForTest(adapter)
+
+    const onExpired = vi.fn()
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    const { data } = await client.get('/api/v1/ping')
+
+    expect(data).toEqual({ ok: true })
+    expect(getToken()).toBe('new-jwt')
+    expect(getRefreshToken()).toBe('new-refresh')
+    expect(onExpired).not.toHaveBeenCalled()
+    expect(calls).toBe(3) // 原请求(401) + refresh + 重放
+    window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  })
+
+  it('并发 401 只刷新一次（single-flight），且重放都成功', async () => {
+    let refreshCalls = 0
+    const refreshAdapter: AxiosAdapter = (async (config) => {
+      refreshCalls += 1
+      return {
+        data: {
+          code: '0',
+          message: 'success',
+          data: { access_token: 'new-jwt', refresh_token: 'new-refresh' },
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      } as never
+    }) as AxiosAdapter
+    setRefreshAdapterForTest(refreshAdapter)
+
+    // 业务请求 adapter：第一次 401，重放（_retry=true，带新 token）后成功
+    const bizAdapter: AxiosAdapter = (async (config) => {
+      if (!(config as { _retry?: boolean })._retry) {
+        throw { response: { status: 401, data: { detail: '过期' } }, config }
+      }
+      return {
+        data: { code: '0', message: 'success', data: { ok: true } },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      } as never
+    }) as AxiosAdapter
+
+    const client = createApiClient()
+    client.defaults.adapter = bizAdapter
+    const results = await Promise.all([
+      client.get('/a'),
+      client.get('/b'),
+      client.get('/c'),
+    ])
+
+    expect(results.map((r) => r.data)).toEqual([{ ok: true }, { ok: true }, { ok: true }])
+    expect(refreshCalls).toBe(1)
+    expect(getToken()).toBe('new-jwt')
+  })
+
+  it('refresh 失败（失效 refresh token）则清凭证并跳登录', async () => {
+    const refreshAdapter: AxiosAdapter = (async (config) => {
+      throw { response: { status: 401, data: { detail: 'refresh 失效' } }, config }
+    }) as AxiosAdapter
+    setRefreshAdapterForTest(refreshAdapter)
+
+    const client = createApiClient()
+    client.defaults.adapter = rejectAdapter(401)
+    const onExpired = vi.fn()
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+
+    await expect(client.get('/a')).rejects.toMatchObject({ response: { status: 401 } })
+    expect(getToken()).toBeNull()
+    expect(getRefreshToken()).toBeNull()
+    expect(onExpired).toHaveBeenCalledTimes(1)
     window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
   })
 })

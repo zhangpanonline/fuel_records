@@ -29,6 +29,11 @@ class WebSettings(BaseSettingsWithEnv):
         description="access token 有效期（分钟）",
         validation_alias="JWT_EXPIRE_MINUTES",
     )
+    jwt_refresh_expire_minutes: int = Field(
+        default=43200,
+        description="refresh token 有效期（分钟，默认 30 天）",
+        validation_alias="JWT_REFRESH_EXPIRE_MINUTES",
+    )
     jwt_algorithm: str = Field(
         default="HS256",
         description="JWT 签名算法，解码时作为白名单",

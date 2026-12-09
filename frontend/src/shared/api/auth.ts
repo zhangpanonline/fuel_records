@@ -1,5 +1,5 @@
 /** 认证/账号接口 — 供登录页与设置页共用 */
-import { getBaseUrl, getDbEnv, getToken, setToken, clearToken, createApiClient } from './client'
+import { getBaseUrl, getDbEnv, getToken, setTokens, clearToken, createApiClient } from './client'
 // 官方概念：createApiClient 是批 5 的共享工厂，内部挂了信封拆包拦截器
 // 当前实现：删掉 import axios（不再自己 create），改用共享工厂；其余 import 不变
 import type { TokenResponse, UserInfo } from '@/shared/types/common'
@@ -26,8 +26,8 @@ export async function login(username: string, password: string): Promise<string>
   // 当前实现：信封拆包拦截器已把 {code,data,message} 的 data 摊平，这里 data 就是 TokenResponse。
   const { data } = await authClient().post<TokenResponse>('/auth/login', { username, password })
   // 官方概念：localStorage 是浏览器持久化存储，setItem 的键值在页面刷新后仍保留。
-  // 当前实现：把真 JWT 写入 fuel_token，后续每个领域 api 的 client() 都从这里读 Authorization 头。
-  setToken(data.access_token)
+  // 当前实现：把真 access JWT 写入 fuel_token、refresh token 写入 fuel_refresh_token，供无感续期用。
+  setTokens(data.access_token, data.refresh_token)
   // 官方概念：return 让 async 函数的 Promise resolve 为这个值。
   // 当前实现：返回真 token 供上层同步 store，避免上层误用用户名当 token 覆盖 localStorage。
   return data.access_token

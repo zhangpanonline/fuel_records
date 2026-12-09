@@ -7,6 +7,7 @@ from app.main import app
 EXPECTED = {
     ("post", "/api/v1/auth/login"),
     ("post", "/api/v1/auth/register"),
+    ("post", "/api/v1/auth/refresh"),
     ("get", "/api/v1/auth/me"),
     ("get", "/api/v1/vehicles/"),
     ("post", "/api/v1/vehicles/"),
@@ -44,5 +45,5 @@ def test_all_contract_routes_registered() -> None:
     }
     missing = EXPECTED - actual
     assert not missing, f"缺少契约接口: {sorted(missing)}"
-    assert len(EXPECTED) == 24
+    assert len(EXPECTED) == 25
     # 官方概念：set 差集快速找缺失；当前实现：防止后续重构漏挂路由

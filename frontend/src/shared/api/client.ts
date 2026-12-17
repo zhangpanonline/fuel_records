@@ -80,6 +80,28 @@ export function isLoggedIn(): boolean {
   return Boolean(getToken())
 }
 
+/** 解析 JWT payload 的 exp（秒）；非 JWT 或解析失败返回 null，交给 401 兜底。 */
+function readTokenExp(token: string): number | null {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
+    const decoded = JSON.parse(atob(padded)) as { exp?: unknown }
+    return typeof decoded.exp === 'number' ? decoded.exp : null
+  } catch {
+    return null
+  }
+}
+
+/** access token 是否已过期（提前 30 秒判定）；无 token 视为已过期。 */
+export function isAccessTokenExpired(token: string | null = getToken()): boolean {
+  if (!token) return true
+  const exp = readTokenExp(token)
+  if (exp === null) return false
+  return exp * 1000 <= Date.now() + 30_000
+}
+
 /**
  * 无感续期：用 refresh token 换新 token 对。
  * 返回是否成功；并发调用共用同一个 Promise（single-flight）。
@@ -91,7 +113,7 @@ async function refreshTokens(): Promise<boolean> {
   // 官方概念：single-flight——第一个调用创建 Promise，后续并发调用直接复用，避免惊群重复刷新。
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const client = axios.create({ baseURL: `${getBaseUrl()}/api/v1` })
+      const client = axios.create({ baseURL: `${getBaseUrl()}/api/v1`, timeout: 10_000 })
       if (refreshAdapterOverride) client.defaults.adapter = refreshAdapterOverride
       try {
         const { data } = await client.post(
@@ -113,6 +135,15 @@ async function refreshTokens(): Promise<boolean> {
     })
   }
   return refreshPromise
+}
+
+/** 启动/进入受保护路由时调用：access token 过期则主动续期，失败则清凭证并广播失效。 */
+export async function refreshSessionIfNeeded(): Promise<boolean> {
+  if (!getToken()) return false
+  if (!isAccessTokenExpired()) return true
+  const ok = await refreshTokens()
+  if (!ok) clearToken(true)
+  return ok
 }
 
 /**
@@ -156,7 +187,14 @@ export function createApiClient(config?: AxiosRequestConfig): AxiosInstance {
         if (ok) {
           // 用新 access token 覆盖原请求的 Authorization 头并重放（一次）
           if (original.headers) {
-            ;(original.headers as Record<string, unknown>)['Authorization'] = `Bearer ${getToken()}`
+            const headers = original.headers as {
+              set?: (name: string, value: string) => void
+            } & Record<string, unknown>
+            if (typeof headers.set === 'function') {
+              headers.set('Authorization', `Bearer ${getToken()}`)
+            } else {
+              headers['Authorization'] = `Bearer ${getToken()}`
+            }
           }
           return instance.request(original)
         }

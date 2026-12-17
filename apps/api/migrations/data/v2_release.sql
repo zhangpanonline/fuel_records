@@ -28,3 +28,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.4');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20005, '2.0.5', '/api/v1/app/apk', '无感续期：登录过期后自动刷新令牌，无需重新登录'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.5');
+
+-- v2.0.6：修复登录过期后既不刷新令牌也不跳登录页的问题。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20006, '2.0.6', '/api/v1/app/apk', '修复登录过期后既不自动刷新令牌也不跳转登录页'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.6');

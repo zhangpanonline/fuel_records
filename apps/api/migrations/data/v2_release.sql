@@ -58,3 +58,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.10');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20011, '2.0.11', '/api/v1/app/apk', '修复返回键回首页；ETH 表格行展开看记录、挂单指示灯'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.11');
+
+-- v2.0.12：应用更名「小格账本」；首页进入即检查更新；挂单指示灯切换增加二次确认。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20012, '2.0.12', '/api/v1/app/apk', '应用更名小格账本；首页进入检查更新；指示灯二次确认'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.12');

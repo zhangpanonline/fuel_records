@@ -1,7 +1,9 @@
 /** 九宫格首页 — 唯一总入口。三格真实（记账/油耗/ETH），六格占位。只做分发，无业务逻辑。 */
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '@/shared/ui/AppHeader'
 import Icon, { type IconName } from '@/shared/ui/Icon'
+import { useUpdate } from '@/app/updateContext'
 import styles from './HomePage.module.css'
 
 type Cell = {
@@ -24,6 +26,12 @@ const cells: Cell[] = [
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const { triggerCheck } = useUpdate()
+
+  // 每次进入/回到首页都主动检查更新（不依赖应用冷启动或回前台事件）
+  useEffect(() => {
+    void triggerCheck()
+  }, [triggerCheck])
 
   return (
     <div className="page">

@@ -102,7 +102,7 @@ export default function LoginPage() {
     <div className={styles.wrap}>
       {/* 官方概念：JSX 是 JavaScript 的语法扩展，编译后变成 React.createElement 调用。 */}
       <div className={styles.card}>
-        <h1 className={styles.brand}>Fuel Records</h1>
+        <h1 className={styles.brand}>小格账本</h1>
         <p className={styles.sub}>记录每一程，算清每一笔</p>
         <form onSubmit={handleSubmit}>
           {/* 官方概念：form 的 onSubmit 在按回车或点 submit 按钮时触发。 */}

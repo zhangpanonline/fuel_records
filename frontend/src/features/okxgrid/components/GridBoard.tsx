@@ -120,7 +120,13 @@ export default function GridBoard({
                         }
                         onClick={(event) => {
                           event.stopPropagation()
-                          onToggleActive(point)
+                          const next = !point.is_active
+                          const ok = window.confirm(
+                            next
+                              ? `确认 ${fmtInteger(point.price)} U 网格点已挂好下一笔委托，标记为进行中（绿灯）？`
+                              : `确认将 ${fmtInteger(point.price)} U 网格点标记为中断（红灯）？`,
+                          )
+                          if (ok) onToggleActive(point)
                         }}
                       />
                     </td>

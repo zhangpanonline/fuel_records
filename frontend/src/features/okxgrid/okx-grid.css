@@ -325,15 +325,6 @@
   gap: 4px;
   flex-wrap: wrap;
 }
-.okx-grid .cell-sub {
-  margin-top: 1px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.okx-grid .cell-sub b {
-  color: #334155;
-  font-weight: 600;
-}
 .okx-grid .fee-tag {
   font-size: 11px;
   padding: 1px 6px;

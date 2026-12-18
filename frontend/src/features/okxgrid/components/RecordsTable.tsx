@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Cycle } from '../types'
-import { fmtDate, fmtPct, fmtTime, fmtUsd } from '../format'
+import { fmtDate, fmtTime, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface RecordsTableProps {
@@ -10,7 +10,7 @@ interface RecordsTableProps {
   onDelete: (cycle: Cycle) => void
 }
 
-type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time' | 'profit'
+type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time'
 
 function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
   switch (key) {
@@ -22,8 +22,6 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
       return new Date(cycle.buy_time).getTime()
     case 'sell_time':
       return cycle.sell_time ? new Date(cycle.sell_time).getTime() : null
-    case 'profit':
-      return cycle.profit
   }
 }
 
@@ -64,7 +62,6 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
               <th className="num">{header('投入金额', 'invest_amount')}</th>
               <th>{header('买入时间', 'buy_time')}</th>
               <th>{header('卖出时间', 'sell_time')}</th>
-              <th className="num">{header('净收益', 'profit')}</th>
               <th className="actions-col">操作</th>
             </tr>
           </thead>
@@ -92,19 +89,6 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
                       <span>{fmtDate(cycle.sell_time)}</span>
                       <span className="trade-datetime-time">{fmtTime(cycle.sell_time)}</span>
                     </span>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-                <td className="num">
-                  {cycle.status === 'closed' && cycle.profit != null ? (
-                    <>
-                      <span className={cycle.profit >= 0 ? 'profit' : 'loss'}>
-                        {cycle.profit >= 0 ? '+' : ''}
-                        {fmtUsd(cycle.profit)} U
-                      </span>
-                      <div className="cell-sub">{fmtPct(cycle.profit_rate)}</div>
-                    </>
                   ) : (
                     <span className="muted">—</span>
                   )}

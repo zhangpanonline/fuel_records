@@ -108,3 +108,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.20');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20021, '2.0.21', '/api/v1/app/apk', '投入金额列移除次级说明文字'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.21');
+
+-- v2.0.22：交易记录移除净收益列。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20022, '2.0.22', '/api/v1/app/apk', '交易记录移除净收益列'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.22');

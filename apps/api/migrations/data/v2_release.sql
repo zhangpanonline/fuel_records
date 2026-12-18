@@ -138,3 +138,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.26');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20027, '2.0.27', '/api/v1/app/apk', '表格每行左右留出边距'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.27');
+
+-- v2.0.28：ETH 表格整体字号 +1px，同时收窄页面左右留白避免窄屏横向滚动。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20028, '2.0.28', '/api/v1/app/apk', '表格字号整体 +1px，收窄页面左右留白保持不横向滚动'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.28');

@@ -163,7 +163,7 @@ export default function OkxGridHome() {
   )
 
   return (
-    <div className="page">
+    <div className="page okx-grid-page">
       <AppHeader title="ETH" center={tickerCenter} />
       <div className="okx-grid">
         <div className="app">

@@ -70,6 +70,19 @@ def test_sell_at_target_taker_yields_10_percent_net() -> None:
     assert abs(m.profit_rate - Decimal("0.10")) < Decimal("1e-15")
 
 
+def test_sell_at_fixed_table_price_is_meeting_target() -> None:
+    m = compute_metrics(
+        invest_amount=Decimal("100"),
+        buy_fill_price=Decimal("1500"),
+        buy_fee_type="maker",
+        buy_time=BUY_TIME,
+        sell_fill_price=Decimal("1652.97"),
+        sell_fee_type="taker",
+        sell_time=SELL_TIME,
+    )
+    assert m.meets_target is True
+
+
 def test_sell_below_target_fails_validation() -> None:
     target = target_sell_price(Decimal("1500"), "maker", "taker")
     lower = target * Decimal("0.99")

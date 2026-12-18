@@ -114,6 +114,6 @@ export function previewSell(
     sellNet,
     profit,
     profitRate,
-    meetsTarget: profitRate >= config.take_profit_rate - 1e-9,
+    meetsTarget: profitRate >= config.take_profit_rate - 1e-5,
   }
 }

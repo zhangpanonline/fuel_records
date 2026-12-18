@@ -39,6 +39,11 @@ describe('calc', () => {
     }
   })
 
+  it('固定价格表卖出价（四舍五入到分）视为达标', () => {
+    const preview = previewSell(config, 100, 1500, 'maker', 1652.97, 'taker')
+    expect(preview.meetsTarget).toBe(true)
+  })
+
   it('低于目标价卖出时校验未达标', () => {
     const price = ceil2(targetSellPrice(config, 1500, 'maker', 'taker')) - 1
     const preview = previewSell(config, 100, 1500, 'maker', price, 'taker')

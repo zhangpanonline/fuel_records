@@ -123,3 +123,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.23');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20024, '2.0.24', '/api/v1/app/apk', '交易记录去掉操作列，添加记录统一为单个按钮，恢复字号仅收紧列间距'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.24');
+
+-- v2.0.25：ETH 表格文字放大、行高增加，避免挤压感；应用图标改为首页九宫格样式。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20025, '2.0.25', '/api/v1/app/apk', '表格文字更大行高更舒展；应用图标改为首页九宫格样式'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.25');

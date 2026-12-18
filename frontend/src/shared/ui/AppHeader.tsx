@@ -27,7 +27,7 @@ export default function AppHeader({ isHome = false, title, center }: Props) {
     <header className={styles.header}>
       <div className={styles.left}>
         {isHome ? (
-          <span className={styles.brand}>小格账本</span>
+          <span className={styles.brand}>九格</span>
         ) : (
           <>
             <button

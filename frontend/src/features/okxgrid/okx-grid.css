@@ -714,3 +714,8 @@
   border: 1px solid var(--line);
   border-radius: 10px;
 }
+
+/* ── 委托触发提醒弹窗 ───────────────────── */
+.okx-grid .trigger-alerts .alert:first-child {
+  margin-top: 0;
+}

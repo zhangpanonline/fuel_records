@@ -190,8 +190,8 @@ async def get_grid(session: AsyncSession, user_id: int) -> dict[str, object]:
             else:
                 next_invest = INITIAL_INVEST_AMOUNT
 
-        # 没有人工状态记录时：从未交易过的点默认进行中（绿色），有历史交易则视为中断（红色）
-        is_active = active_by_price.get(point, not cycles_at)
+        # 没有人工状态记录时默认未挂单（红色中断）；人工标记挂单中后才变绿并参与触发提醒
+        is_active = active_by_price.get(point, False)
 
         points.append(
             {

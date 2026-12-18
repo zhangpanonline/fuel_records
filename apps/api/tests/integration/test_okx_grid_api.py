@@ -93,7 +93,7 @@ def test_initial_grid_and_stats(client: TestClient) -> None:
     assert grid["points"][0]["price"] == 1200
     assert grid["points"][-1]["price"] == 3000
     assert all(p["status"] == "idle" and p["next_invest_amount"] == 100 for p in grid["points"])
-    assert all(p["is_active"] is True for p in grid["points"])
+    assert all(p["is_active"] is False for p in grid["points"])
 
     stats = _data(client.get("/api/v1/okx-grid/stats", headers=HEADERS))
     assert stats["total_profit"] == 0

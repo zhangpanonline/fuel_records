@@ -1,5 +1,5 @@
 /** ETH 网格套利首页 — 手动交易记录（挂单点看板 / 展开看该点记录 / 买卖编辑弹窗）。 */
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import AppHeader from '@/shared/ui/AppHeader'
 import { api, getErrorMessage } from '../api'
@@ -15,7 +15,8 @@ import GridBoard from '../components/GridBoard'
 import BuyModal from '../components/BuyModal'
 import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
-import { fmtUsd } from '../format'
+import Modal from '../components/Modal'
+import { fmtPrice, fmtUsd } from '../format'
 import '../okx-grid.css'
 
 type ModalState =
@@ -23,6 +24,11 @@ type ModalState =
   | { kind: 'sell'; cycle: Cycle }
   | { kind: 'edit'; cycle: Cycle }
   | null
+
+interface PriceAlert {
+  key: string
+  message: string
+}
 
 export default function OkxGridHome() {
   const queryClient = useQueryClient()
@@ -86,6 +92,55 @@ export default function OkxGridHome() {
   const points = gridQuery.data?.points ?? []
   const cycles = cyclesQuery.data ?? []
   const ticker = tickerQuery.data
+  const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(() => new Set())
+
+  // 绿灯=有挂单在途：空仓绿色到价视为限价买单可能成交，持仓绿色到目标卖价视为限价卖单可能成交
+  const alerts = useMemo<PriceAlert[]>(() => {
+    if (!ticker) return []
+    const price = ticker.price
+    const list: PriceAlert[] = []
+    for (const point of points) {
+      if (!point.is_active) continue
+      const holding = point.holding_cycle
+      if (holding) {
+        const target = holding.target_sell_price_maker
+        if (price >= target) {
+          list.push({
+            key: `sell:${point.price}:${holding.id}`,
+            message: `${point.price} U 网格点的限价卖出委托可能已触发：当前 ETH ${fmtUsd(price)} U 已达到目标卖价 ${fmtPrice(target)} U，请前往 OKX 查看成交并记录卖出。`,
+          })
+        }
+      } else if (price <= point.price) {
+        list.push({
+          key: `buy:${point.price}`,
+          message: `${point.price} U 网格点的限价买入委托可能已触发：当前 ETH ${fmtUsd(price)} U 已跌至挂单价 ${fmtUsd(point.price)} U 及以下，请前往 OKX 查看成交并记录买入。`,
+        })
+      }
+    }
+    return list
+  }, [points, ticker])
+
+  // 提醒消失后（价格回到区间或已记录）清除已读标记，下次再触发时重新弹窗
+  const alertSignature = alerts.map((alert) => alert.key).join('|')
+  useEffect(() => {
+    const activeKeys = new Set(alertSignature ? alertSignature.split('|') : [])
+    setDismissedAlerts((prev) => {
+      if (prev.size === 0) return prev
+      const next = new Set([...prev].filter((key) => activeKeys.has(key)))
+      return next.size === prev.size ? prev : next
+    })
+  }, [alertSignature])
+
+  const visibleAlerts = alerts.filter((alert) => !dismissedAlerts.has(alert.key))
+
+  function dismissAlerts() {
+    setDismissedAlerts((prev) => {
+      const next = new Set(prev)
+      for (const alert of visibleAlerts) next.add(alert.key)
+      return next
+    })
+  }
+
   const loading = gridQuery.isLoading || statsQuery.isLoading || cyclesQuery.isLoading
   const errorMessage =
     (gridQuery.error as Error | null) ??
@@ -165,6 +220,27 @@ export default function OkxGridHome() {
               onClose={() => setModal(null)}
               onSubmit={(payload) => handleEdit(modal.cycle.id, payload)}
             />
+          ) : null}
+
+          {visibleAlerts.length > 0 ? (
+            <Modal
+              title="委托可能已触发"
+              subtitle="绿色指示灯网格点已到触发价格，请前往 OKX 核对成交"
+              onClose={dismissAlerts}
+            >
+              <div className="trigger-alerts">
+                {visibleAlerts.map((alert) => (
+                  <p key={alert.key} className="alert warn">
+                    {alert.message}
+                  </p>
+                ))}
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn primary" onClick={dismissAlerts}>
+                  我知道了
+                </button>
+              </div>
+            </Modal>
           ) : null}
         </div>
       </div>

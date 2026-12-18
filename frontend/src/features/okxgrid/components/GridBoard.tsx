@@ -91,7 +91,7 @@ export default function GridBoard({
               <th>{header('状态', 'status')}</th>
               <th className="num">{header('循环次数', 'cycle_count')}</th>
               <th className="num">{header('投入金额', 'next_invest_amount')}</th>
-              <th>{header('持仓概要（买入 / 目标卖出价）', 'holding')}</th>
+              <th>{header('持仓概要', 'holding')}</th>
               <th className="num">{header('该点累计收益', 'total_profit')}</th>
               <th className="actions-col">操作</th>
             </tr>
@@ -161,7 +161,6 @@ export default function GridBoard({
                             <b title={`吃单卖出目标价 ${fmtPrice(holding.target_sell_price_taker)} U`}>
                               {fmtPrice(holding.target_sell_price_maker)}
                             </b>
-                            <span className="muted">（挂单+10%净）</span>
                           </div>
                         </div>
                       ) : (

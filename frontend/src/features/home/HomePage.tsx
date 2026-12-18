@@ -37,7 +37,6 @@ export default function HomePage() {
     <div className="page">
       <AppHeader isHome />
       <main className={styles.main}>
-        <p className={styles.tagline}>记录每一程，算清每一笔</p>
         <div className={styles.grid}>
           {cells.map((cell) =>
             cell.path ? (

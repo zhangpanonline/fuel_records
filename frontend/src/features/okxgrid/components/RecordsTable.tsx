@@ -100,25 +100,15 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
                     <span className="muted"> U</span>
                   </td>
                   <td>
-                    <div className="cell-main">
-                      {fmtDateTime(cycle.buy_time)}
-                      <span className="fee-tag">
-                        {cycle.buy_fee_type === 'maker' ? '挂单 0.08%' : '吃单 0.10%'}
-                      </span>
-                    </div>
+                    <div className="cell-main">{fmtDateTime(cycle.buy_time)}</div>
                     <div className="cell-sub">
-                      成交价 <b>{fmtPrice(cycle.buy_fill_price)}</b> · 数量 {cycle.buy_qty.toFixed(6)} ETH
+                      成交价 <b>{fmtPrice(cycle.buy_fill_price)}</b>
                     </div>
                   </td>
                   <td>
                     {cycle.status === 'closed' ? (
                       <>
-                        <div className="cell-main">
-                          {fmtDateTime(cycle.sell_time)}
-                          <span className="fee-tag">
-                            {cycle.sell_fee_type === 'maker' ? '挂单 0.08%' : '吃单 0.10%'}
-                          </span>
-                        </div>
+                        <div className="cell-main">{fmtDateTime(cycle.sell_time)}</div>
                         <div className="cell-sub">
                           成交价 <b>{fmtPrice(cycle.sell_fill_price)}</b>
                         </div>

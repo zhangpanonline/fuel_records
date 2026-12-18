@@ -63,3 +63,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.11');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20012, '2.0.12', '/api/v1/app/apk', '应用更名小格账本；首页进入检查更新；指示灯二次确认'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.12');
+
+-- v2.0.13：应用更名「九格」；绿灯+实时价到价时弹窗提醒委托可能已触发；精简持仓概要与交易记录列；首页去掉标语。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20013, '2.0.13', '/api/v1/app/apk', '更名九格；委托触发提醒弹窗；精简表格展示'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.13');

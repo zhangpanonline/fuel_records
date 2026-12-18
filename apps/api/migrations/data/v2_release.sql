@@ -93,3 +93,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.17');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20018, '2.0.18', '/api/v1/app/apk', 'ETH 表格列宽自适应屏幕与内容'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.18');
+
+-- v2.0.19：移除挂单点前的折叠箭头；交易记录未卖出时卖出时间仅显示占位符。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20019, '2.0.19', '/api/v1/app/apk', '移除挂单点折叠箭头；未卖出时间仅显示横线'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.19');

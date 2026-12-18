@@ -679,14 +679,6 @@
   background: #f8fafc;
 }
 
-.okx-grid .expand-caret {
-  display: inline-block;
-  width: 10px;
-  margin-right: 1px;
-  font-size: 9px;
-  color: var(--muted);
-}
-
 .okx-grid .point-expand-row td {
   background: #f8fafc;
   padding: 8px 10px 10px;

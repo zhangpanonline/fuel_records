@@ -93,7 +93,7 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
                       <span className="trade-datetime-time">{fmtTime(cycle.sell_time)}</span>
                     </span>
                   ) : (
-                    <span className="muted">— 持仓中</span>
+                    <span className="muted">—</span>
                   )}
                 </td>
                 <td className="num">

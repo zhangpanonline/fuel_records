@@ -158,7 +158,6 @@ export default function GridBoard({
                       />
                     </td>
                     <td className={`price-cell ${holding ? 'price-holding' : ''}`}>
-                      <span className="expand-caret">{expanded ? '▾' : '▸'}</span>
                       {fmtInteger(point.price)}
                       <span className="unit"> U</span>
                     </td>

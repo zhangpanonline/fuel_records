@@ -9,6 +9,7 @@ import {
   refreshSessionIfNeeded,
   SESSION_EXPIRED_EVENT,
 } from '@/shared/api/client'
+import BackButtonHandler from './BackButtonHandler'
 
 export default function ProtectedOutlet() {
   const navigate = useNavigate()
@@ -48,5 +49,11 @@ export default function ProtectedOutlet() {
   }, [status, navigate])
 
   if (status === 'checking') return null
-  return status === 'authed' ? <Outlet /> : <Navigate to="/login" replace />
+  if (status !== 'authed') return <Navigate to="/login" replace />
+  return (
+    <>
+      <BackButtonHandler />
+      <Outlet />
+    </>
+  )
 }

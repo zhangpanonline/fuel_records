@@ -53,3 +53,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.9');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20010, '2.0.10', '/api/v1/app/apk', '九宫格改 ETH 图标、顶部实时行情、统计卡片精简、表头排序'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.10');
+
+-- v2.0.11：系统返回回首页、ETH 页合并为可展开表格并新增挂单指示灯（红=中断/绿=进行中，点击切换）。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20011, '2.0.11', '/api/v1/app/apk', '修复返回键回首页；ETH 表格行展开看记录、挂单指示灯'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.11');

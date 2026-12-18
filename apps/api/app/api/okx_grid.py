@@ -10,7 +10,7 @@ from app.core.deps import get_current_user, get_db
 from app.exception import BusinessException, ConflictException, NotFoundException
 from app.model import User
 from domain_okxgrid import service as okx_grid_service
-from domain_okxgrid.schema import CycleCreate, CycleSell, CycleUpdate
+from domain_okxgrid.schema import CycleCreate, CycleSell, CycleUpdate, PointActiveUpdate
 
 router = APIRouter(prefix="/api/v1", tags=["网格套利"])
 
@@ -52,6 +52,23 @@ async def api_get_ticker() -> dict[str, object]:
             }
         except (httpx.HTTPError, IndexError, KeyError, TypeError, ValueError) as exc:
             raise BusinessException("行情获取失败", original_exception=exc) from exc
+
+
+@router.patch("/okx-grid/points/{grid_price}/active")
+async def api_set_point_active(
+    grid_price: float,
+    payload: PointActiveUpdate,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, object]:
+    """人工标记某网格点是否进行中（有挂单在途=绿色）。"""
+    try:
+        is_active = await okx_grid_service.set_point_active(
+            session, current_user.id, grid_price, payload.is_active
+        )
+    except okx_grid_service.OkxGridDomainError as exc:
+        raise _translate_error(exc) from exc
+    return {"grid_price": grid_price, "is_active": is_active}
 
 
 @router.get("/okx-grid/grid")

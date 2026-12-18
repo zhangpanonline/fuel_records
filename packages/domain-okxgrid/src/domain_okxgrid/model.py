@@ -3,7 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from fuel_core.orm import Base, IDMixin, TimestampMixin
@@ -49,3 +49,26 @@ class TradeCycle(Base, IDMixin, TimestampMixin):
     )
 
     note: Mapped[str | None] = mapped_column(Text, nullable=True, comment="备注")
+
+
+class PointState(Base, IDMixin, TimestampMixin):
+    """网格挂单点状态表：is_active 表示该点当前是否有挂单在途（人工标记）。"""
+
+    __tablename__ = "okx_grid_point_states"
+    __table_args__ = (
+        UniqueConstraint("user_id", "grid_price", name="uq_okx_grid_point_states_user_point"),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=False, comment="所属用户"
+    )
+    grid_price: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4), nullable=False, comment="挂单点价格（U）"
+    )
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+        comment="是否进行中（有挂单在途，绿色）",
+    )

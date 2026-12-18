@@ -71,6 +71,12 @@ class CycleSell(BaseModel):
         return ensure_utc(v)
 
 
+class PointActiveUpdate(BaseModel):
+    """手动标记网格挂单点是否处于挂单进行中。"""
+
+    is_active: bool
+
+
 class CycleUpdate(BaseModel):
     """部分更新交易记录：任何字段随时可改（未传的字段不变）。"""
 

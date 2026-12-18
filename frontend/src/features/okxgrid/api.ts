@@ -52,4 +52,11 @@ export const api = {
   deleteCycle: async (id: number) => {
     await client().delete(`/okx-grid/cycles/${id}`)
   },
+  setPointActive: async (gridPrice: number, isActive: boolean) =>
+    (
+      await client().patch<{ grid_price: number; is_active: boolean }>(
+        `/okx-grid/points/${gridPrice}/active`,
+        { is_active: isActive },
+      )
+    ).data,
 }

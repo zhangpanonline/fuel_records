@@ -11,7 +11,7 @@ from domain_okxgrid.constants import (
     INITIAL_INVEST_AMOUNT,
     grid_config_dict,
 )
-from domain_okxgrid.model import TradeCycle
+from domain_okxgrid.model import PointState, TradeCycle
 from domain_okxgrid.schema import CycleCreate, CycleSell, CycleUpdate
 
 
@@ -114,11 +114,51 @@ async def _ensure_point_idle(
 # ── 查询 ────────────────────────────────────────────────────────
 
 
+async def _get_point_state(
+    session: AsyncSession, user_id: int, grid_price: Decimal
+) -> PointState | None:
+    stmt = select(PointState).where(
+        PointState.user_id == user_id,
+        PointState.grid_price == grid_price,
+    )
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def _mark_point_inactive(session: AsyncSession, user_id: int, grid_price: Decimal) -> None:
+    """录入买入/卖出后该点进入中断状态，等待人工挂好下一笔委托后再点绿灯恢复。"""
+    state = await _get_point_state(session, user_id, grid_price)
+    if state is None:
+        session.add(PointState(user_id=user_id, grid_price=grid_price, is_active=False))
+    else:
+        state.is_active = False
+    await session.flush()
+
+
+async def set_point_active(
+    session: AsyncSession, user_id: int, grid_price: float, is_active: bool
+) -> bool:
+    """人工标记某网格点是否进行中（有挂单在途）。"""
+    point = Decimal(str(grid_price))
+    if point not in GRID_POINT_SET:
+        raise OkxGridConflict("挂单点价格必须是 1200U–3000U 区间内每 50U 的网格点")
+    state = await _get_point_state(session, user_id, point)
+    if state is None:
+        session.add(PointState(user_id=user_id, grid_price=point, is_active=is_active))
+    else:
+        state.is_active = is_active
+    await session.flush()
+    return is_active
+
+
 async def get_grid(session: AsyncSession, user_id: int) -> dict[str, object]:
     """37 个网格点的持仓状态、循环次数、下次投入金额与该点累计收益。"""
     cycles = (
         await session.execute(select(TradeCycle).where(TradeCycle.user_id == user_id))
     ).scalars().all()
+    states = (
+        await session.execute(select(PointState).where(PointState.user_id == user_id))
+    ).scalars().all()
+    active_by_price = {dec(state.grid_price): state.is_active for state in states}
     points: list[dict[str, object]] = []
 
     for point in GRID_POINTS:
@@ -149,10 +189,14 @@ async def get_grid(session: AsyncSession, user_id: int) -> dict[str, object]:
             else:
                 next_invest = INITIAL_INVEST_AMOUNT
 
+        # 没有人工状态记录时：从未交易过的点默认进行中（绿色），有历史交易则视为中断（红色）
+        is_active = active_by_price.get(point, not cycles_at)
+
         points.append(
             {
                 "price": float(point),
                 "status": point_status,
+                "is_active": is_active,
                 "cycle_count": len(closed),
                 "next_invest_amount": round(float(next_invest), 8),
                 "total_profit": round(float(total_profit), 8),
@@ -256,6 +300,7 @@ async def create_cycle(
     session.add(cycle)
     await session.flush()
     await session.refresh(cycle)
+    await _mark_point_inactive(session, user_id, payload.grid_price)
     return cycle
 
 
@@ -273,6 +318,7 @@ async def sell_cycle(
     cycle.sell_fee_type = payload.sell_fee_type
     await session.flush()
     await session.refresh(cycle)
+    await _mark_point_inactive(session, user_id, dec(cycle.grid_price))
     return cycle
 
 

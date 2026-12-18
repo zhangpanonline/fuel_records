@@ -44,6 +44,7 @@ export interface Cycle {
 export interface GridPointState {
   price: number
   status: 'holding' | 'idle'
+  is_active: boolean
   cycle_count: number
   next_invest_amount: number
   total_profit: number

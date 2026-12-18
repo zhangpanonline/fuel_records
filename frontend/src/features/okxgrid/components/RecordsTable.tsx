@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Cycle } from '../types'
-import { fmtDateTime, fmtDuration, fmtInteger, fmtPct, fmtPrice, fmtUsd } from '../format'
+import { fmtDateTime, fmtDuration, fmtPct, fmtPrice, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface RecordsTableProps {
@@ -11,7 +11,6 @@ interface RecordsTableProps {
 }
 
 type RecordSortKey =
-  | 'grid_price'
   | 'status'
   | 'invest_amount'
   | 'buy_time'
@@ -23,8 +22,6 @@ type RecordSortKey =
 
 function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
   switch (key) {
-    case 'grid_price':
-      return cycle.grid_price
     case 'status':
       return cycle.status === 'holding' ? 1 : 0
     case 'invest_amount':
@@ -44,8 +41,8 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
   }
 }
 
+/** 展开某挂单点后显示的该点交易记录明细（默认保持接口顺序，点表头可切换排序）。 */
 export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: RecordsTableProps) {
-  // 默认保持接口返回顺序（买入时间从新到旧）；点击表头后才切换为按列排序
   const [sort, setSort] = useState<SortState<RecordSortKey> | null>(null)
 
   const sorted = useMemo(() => {
@@ -67,23 +64,16 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
   }
 
   if (cycles.length === 0) {
-    return (
-      <div className="card empty-card">
-        <p className="empty-title">还没有交易记录</p>
-        <p className="empty-desc">
-          在 OKX APP 手动挂单买入后，切换到「网格挂单点」点击对应点的「记录买入」；达标卖出后点击「记录卖出」。
-        </p>
-      </div>
-    )
+    return <div className="point-records-empty">该挂单点暂无交易记录</div>
   }
 
   return (
-    <div className="card table-card">
+    <div className="point-records">
+      <div className="point-records-title">该挂单点交易记录（{cycles.length}）</div>
       <div className="table-scroll">
         <table className="data-table records-table">
           <thead>
             <tr>
-              <th>{header('网格点', 'grid_price')}</th>
               <th>{header('状态', 'status')}</th>
               <th className="num">{header('投入金额', 'invest_amount')}</th>
               <th>{header('买入（时间 / 成交价）', 'buy_time')}</th>
@@ -100,10 +90,6 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
               const feeTotal = cycle.buy_fee + (cycle.sell_fee ?? 0)
               return (
                 <tr key={cycle.id} className={cycle.status === 'holding' ? 'row-holding' : ''}>
-                  <td className="price-cell">
-                    {fmtInteger(cycle.grid_price)}
-                    <span className="unit"> U</span>
-                  </td>
                   <td>
                     <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
                       {cycle.status === 'holding' ? '持仓中' : '已平仓'}

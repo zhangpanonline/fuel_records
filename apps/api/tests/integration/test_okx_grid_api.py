@@ -92,6 +92,7 @@ def test_initial_grid_and_stats(client: TestClient) -> None:
     assert grid["points"][0]["price"] == 1200
     assert grid["points"][-1]["price"] == 3000
     assert all(p["status"] == "idle" and p["next_invest_amount"] == 100 for p in grid["points"])
+    assert all(p["is_active"] is True for p in grid["points"])
 
     stats = _data(client.get("/api/v1/okx-grid/stats", headers=HEADERS))
     assert stats["total_profit"] == 0
@@ -148,6 +149,44 @@ def test_full_cycle_rollover_and_stats(client: TestClient) -> None:
     assert stats["total_sell_count"] == 1
     assert stats["total_trade_count"] == 2
     assert stats["holding_count"] == 0
+
+
+def test_point_active_indicator(client: TestClient) -> None:
+    buy = _create_buy(client)
+    grid = _data(client.get("/api/v1/okx-grid/grid", headers=HEADERS))
+    point = next(p for p in grid["points"] if p["price"] == 1500)
+    assert point["is_active"] is False
+
+    toggled = client.patch(
+        "/api/v1/okx-grid/points/1500/active",
+        headers=HEADERS,
+        json={"is_active": True},
+    )
+    assert toggled.status_code == 200, toggled.text
+    assert _data(toggled)["is_active"] is True
+    grid = _data(client.get("/api/v1/okx-grid/grid", headers=HEADERS))
+    assert next(p for p in grid["points"] if p["price"] == 1500)["is_active"] is True
+
+    # 记录卖出后该点再次自动进入中断（红）
+    sell_resp = client.post(
+        f"/api/v1/okx-grid/cycles/{buy['id']}/sell",
+        headers=HEADERS,
+        json={
+            "sell_time": "2026-12-02T10:30:00Z",
+            "sell_fill_price": 1700,
+            "sell_fee_type": "maker",
+        },
+    )
+    assert sell_resp.status_code == 200, sell_resp.text
+    grid = _data(client.get("/api/v1/okx-grid/grid", headers=HEADERS))
+    assert next(p for p in grid["points"] if p["price"] == 1500)["is_active"] is False
+
+    bad = client.patch(
+        "/api/v1/okx-grid/points/1234/active",
+        headers=HEADERS,
+        json={"is_active": True},
+    )
+    assert bad.status_code == 400
 
 
 def test_duplicate_open_cycle_rejected(client: TestClient) -> None:

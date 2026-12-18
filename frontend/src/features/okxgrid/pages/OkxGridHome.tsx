@@ -1,4 +1,4 @@
-/** ETH 网格套利首页 — 手动交易记录（挂单点看板 / 交易记录 / 买卖编辑弹窗）。 */
+/** ETH 网格套利首页 — 手动交易记录（挂单点看板 / 展开看该点记录 / 买卖编辑弹窗）。 */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import AppHeader from '@/shared/ui/AppHeader'
@@ -12,7 +12,6 @@ import type {
 } from '../types'
 import StatCards from '../components/StatCards'
 import GridBoard from '../components/GridBoard'
-import RecordsTable from '../components/RecordsTable'
 import BuyModal from '../components/BuyModal'
 import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
@@ -25,11 +24,8 @@ type ModalState =
   | { kind: 'edit'; cycle: Cycle }
   | null
 
-type Tab = 'grid' | 'records'
-
 export default function OkxGridHome() {
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState<Tab>('grid')
   const [modal, setModal] = useState<ModalState>(null)
 
   const gridQuery = useQuery({ queryKey: ['okxgrid', 'grid'], queryFn: api.grid })
@@ -77,6 +73,15 @@ export default function OkxGridHome() {
     }
   }
 
+  async function handleToggleActive(point: GridPointState) {
+    try {
+      await api.setPointActive(point.price, !point.is_active)
+      await refresh()
+    } catch (err) {
+      window.alert(getErrorMessage(err, '更新挂单状态失败'))
+    }
+  }
+
   const config = gridQuery.data?.config
   const points = gridQuery.data?.points ?? []
   const cycles = cyclesQuery.data ?? []
@@ -89,14 +94,14 @@ export default function OkxGridHome() {
 
   const tickerCenter = ticker ? (
     <span>
-      ETH {fmtUsd(ticker.price)}{' '}
+      {fmtUsd(ticker.price)}{' '}
       <span style={{ color: ticker.change_pct >= 0 ? 'var(--success)' : 'var(--danger)' }}>
         {ticker.change_pct >= 0 ? '+' : ''}
         {ticker.change_pct.toFixed(2)}%
       </span>
     </span>
   ) : (
-    <span>ETH —</span>
+    <span>—</span>
   )
 
   return (
@@ -122,40 +127,15 @@ export default function OkxGridHome() {
           ) : null}
 
           {!loading && !errorMessage && config ? (
-            <>
-              <div className="tabs-bar">
-                <button
-                  type="button"
-                  className={`tab ${tab === 'grid' ? 'active' : ''}`}
-                  onClick={() => setTab('grid')}
-                >
-                  网格挂单点 <span className="tab-count">{points.length}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`tab ${tab === 'records' ? 'active' : ''}`}
-                  onClick={() => setTab('records')}
-                >
-                  交易记录 <span className="tab-count">{cycles.length}</span>
-                </button>
-              </div>
-
-              {tab === 'grid' ? (
-                <GridBoard
-                  points={points}
-                  onBuy={(point) => setModal({ kind: 'buy', point })}
-                  onSell={(cycle) => setModal({ kind: 'sell', cycle })}
-                  onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
-                />
-              ) : (
-                <RecordsTable
-                  cycles={cycles}
-                  onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
-                  onSell={(cycle) => setModal({ kind: 'sell', cycle })}
-                  onDelete={(cycle) => void handleDelete(cycle)}
-                />
-              )}
-            </>
+            <GridBoard
+              points={points}
+              cycles={cycles}
+              onBuy={(point) => setModal({ kind: 'buy', point })}
+              onSell={(cycle) => setModal({ kind: 'sell', cycle })}
+              onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
+              onDelete={(cycle) => void handleDelete(cycle)}
+              onToggleActive={(point) => void handleToggleActive(point)}
+            />
           ) : null}
 
           {modal?.kind === 'buy' && config ? (

@@ -9,7 +9,6 @@ const alias = {
   '@': fileURLToPath(new URL('./src', import.meta.url)),
   '@fuel': fileURLToPath(new URL('./src/features/fuel', import.meta.url)),
   '@expense': fileURLToPath(new URL('./src/features/expense', import.meta.url)),
-  '@docs': fileURLToPath(new URL('./src/features/docs', import.meta.url)),
 }
 
 export default defineConfig({

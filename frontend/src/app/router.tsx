@@ -7,14 +7,12 @@ import LoginPage from './LoginPage'
 import ProtectedOutlet from './ProtectedOutlet'
 import { fuelRoutes } from '@fuel/routes'
 import { expenseRoutes } from '@expense/routes'
-import { docsRoutes } from '@docs/routes'
 
 const appRoutes: RouteObject[] = [
   { path: '/', element: <HomePage /> },
   { path: '/settings', element: <SettingsPage /> },
   ...fuelRoutes,
   ...expenseRoutes,
-  ...docsRoutes,
 ]
 
 export const router = createBrowserRouter([

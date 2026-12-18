@@ -1,4 +1,4 @@
-/** 九宫格首页 — 唯一总入口。三格真实（记账/油耗/文档），六格占位。只做分发，无业务逻辑。 */
+/** 九宫格首页 — 唯一总入口。两格真实（记账/油耗），六格占位。只做分发，无业务逻辑。 */
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '@/shared/ui/AppHeader'
 import Icon, { type IconName } from '@/shared/ui/Icon'
@@ -13,7 +13,6 @@ type Cell = {
 const cells: Cell[] = [
   { label: '记账', icon: 'wallet', path: '/expense' },
   { label: '油耗', icon: 'fuel', path: '/fuel' },
-  { label: '文档', icon: 'document', path: '/docs' },
   { label: '统计', icon: 'chart' },
   { label: '车辆', icon: 'car' },
   { label: '分类', icon: 'tag' },

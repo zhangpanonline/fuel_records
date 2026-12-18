@@ -33,3 +33,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.5');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20006, '2.0.6', '/api/v1/app/apk', '修复登录过期后既不自动刷新令牌也不跳转登录页'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.6');
+
+-- v2.0.7：移除文档模块（九宫格首页去掉文档入口，后端移除空的 domain-docs 包）。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20007, '2.0.7', '/api/v1/app/apk', '移除文档模块：九宫格首页去掉文档入口'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.7');

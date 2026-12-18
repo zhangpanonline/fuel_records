@@ -12,8 +12,8 @@
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
-            { "group": ["@expense/*", "@docs/*"], "message": "领域隔离：fuel 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
-            { "group": ["../../features/expense/*", "../../features/docs/*", "../expense/*", "../docs/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
+            { "group": ["@expense/*"], "message": "领域隔离：fuel 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["../../features/expense/*", "../expense/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
           ]
         }]
       }
@@ -23,19 +23,8 @@
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
-            { "group": ["@fuel/*", "@docs/*"], "message": "领域隔离：expense 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
-            { "group": ["../../features/fuel/*", "../../features/docs/*", "../fuel/*", "../docs/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
-          ]
-        }]
-      }
-    },
-    {
-      "files": ["src/features/docs/**/*.ts", "src/features/docs/**/*.tsx"],
-      "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "group": ["@fuel/*", "@expense/*"], "message": "领域隔离：docs 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
-            { "group": ["../../features/fuel/*", "../../features/expense/*", "../fuel/*", "../expense/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
+            { "group": ["@fuel/*"], "message": "领域隔离：expense 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["../../features/fuel/*", "../fuel/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
           ]
         }]
       }

@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-import domain_docs
 import domain_expense
 import domain_fuel
 import fuel_core
@@ -65,7 +64,7 @@ def create_app() -> FastAPI:
             "status": "ok",
             "version": fuel_core.__version__,
             "pid": os.getpid(),
-            "domains": [domain_fuel.name, domain_expense.name, domain_docs.name],
+            "domains": [domain_fuel.name, domain_expense.name],
         }
 
     return application

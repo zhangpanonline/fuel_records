@@ -76,8 +76,8 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
             <tr>
               <th>{header('状态', 'status')}</th>
               <th className="num">{header('投入金额', 'invest_amount')}</th>
-              <th>{header('买入（时间 / 成交价）', 'buy_time')}</th>
-              <th>{header('卖出（时间 / 成交价）', 'sell_time')}</th>
+              <th>{header('买入时间', 'buy_time')}</th>
+              <th>{header('卖出时间', 'sell_time')}</th>
               <th className="num">{header('手续费合计', 'fee_total')}</th>
               <th className="num">{header('净收益', 'profit')}</th>
               <th>{header('10% 校验', 'target')}</th>
@@ -101,28 +101,15 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
                   </td>
                   <td>
                     <div className="cell-main">{fmtDateTime(cycle.buy_time)}</div>
-                    <div className="cell-sub">
-                      成交价 <b>{fmtPrice(cycle.buy_fill_price)}</b>
-                    </div>
                   </td>
                   <td>
                     {cycle.status === 'closed' ? (
-                      <>
-                        <div className="cell-main">{fmtDateTime(cycle.sell_time)}</div>
-                        <div className="cell-sub">
-                          成交价 <b>{fmtPrice(cycle.sell_fill_price)}</b>
-                        </div>
-                      </>
+                      <div className="cell-main">{fmtDateTime(cycle.sell_time)}</div>
                     ) : (
                       <span className="muted">— 持仓中</span>
                     )}
                   </td>
-                  <td className="num">
-                    {fmtUsd(feeTotal, 4)}
-                    <div className="cell-sub">
-                      买 {fmtUsd(cycle.buy_fee, 4)} / 卖 {cycle.sell_fee != null ? fmtUsd(cycle.sell_fee, 4) : '—'}
-                    </div>
-                  </td>
+                  <td className="num">{fmtUsd(feeTotal, 4)}</td>
                   <td className="num">
                     {cycle.status === 'closed' && cycle.profit != null ? (
                       <>

@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import type { Cycle, GridPointState } from '../types'
-import { fmtAmount, fmtDateTime, fmtInteger, fmtPrice, fmtUsd } from '../format'
+import { fmtAmount, fmtDateTime, fmtInteger, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 import RecordsTable from './RecordsTable'
 
@@ -16,24 +16,42 @@ interface GridBoardProps {
 
 type GridSortKey =
   | 'price'
-  | 'status'
   | 'cycle_count'
   | 'next_invest_amount'
-  | 'holding'
+  | 'last_trade'
   | 'total_profit'
 
-function sortValue(point: GridPointState, key: GridSortKey): number | null {
+interface GridRow {
+  point: GridPointState
+  cycles: Cycle[]
+  lastTradeTime: string | null
+}
+
+function latestTradeTime(cycles: Cycle[]): string | null {
+  let latest: string | null = null
+  let latestTs = -Infinity
+  for (const cycle of cycles) {
+    const candidate = cycle.sell_time ?? cycle.buy_time
+    const ts = new Date(candidate).getTime()
+    if (ts > latestTs) {
+      latestTs = ts
+      latest = candidate
+    }
+  }
+  return latest
+}
+
+function sortValue(row: GridRow, key: GridSortKey): number | null {
+  const { point } = row
   switch (key) {
     case 'price':
       return point.price
-    case 'status':
-      return point.holding_cycle ? 1 : 0
     case 'cycle_count':
       return point.cycle_count
     case 'next_invest_amount':
       return point.next_invest_amount
-    case 'holding':
-      return point.holding_cycle?.buy_fill_price ?? null
+    case 'last_trade':
+      return row.lastTradeTime ? new Date(row.lastTradeTime).getTime() : null
     case 'total_profit':
       return point.total_profit
   }
@@ -51,14 +69,6 @@ export default function GridBoard({
   const [sort, setSort] = useState<SortState<GridSortKey>>({ key: 'price', dir: 'desc' })
   const [expandedPrice, setExpandedPrice] = useState<number | null>(null)
 
-  const sorted = useMemo(
-    () =>
-      [...points].sort((a, b) =>
-        compareValues(sortValue(a, sort.key), sortValue(b, sort.key), sort.dir),
-      ),
-    [points, sort],
-  )
-
   const cyclesByPrice = useMemo(() => {
     const map = new Map<number, Cycle[]>()
     for (const cycle of cycles) {
@@ -68,6 +78,23 @@ export default function GridBoard({
     }
     return map
   }, [cycles])
+
+  const rows = useMemo<GridRow[]>(
+    () =>
+      points.map((point) => {
+        const pointCycles = cyclesByPrice.get(point.price) ?? []
+        return { point, cycles: pointCycles, lastTradeTime: latestTradeTime(pointCycles) }
+      }),
+    [points, cyclesByPrice],
+  )
+
+  const sorted = useMemo(
+    () =>
+      [...rows].sort((a, b) =>
+        compareValues(sortValue(a, sort.key), sortValue(b, sort.key), sort.dir),
+      ),
+    [rows, sort],
+  )
 
   function header(label: string, key: GridSortKey) {
     return (
@@ -88,16 +115,16 @@ export default function GridBoard({
             <tr>
               <th className="led-col">指示灯</th>
               <th>{header('挂单点', 'price')}</th>
-              <th>{header('状态', 'status')}</th>
               <th className="num">{header('循环次数', 'cycle_count')}</th>
               <th className="num">{header('投入金额', 'next_invest_amount')}</th>
-              <th>{header('持仓概要', 'holding')}</th>
-              <th className="num">{header('该点累计收益', 'total_profit')}</th>
+              <th>{header('最近买入或卖出时间', 'last_trade')}</th>
+              <th className="num">{header('累计收益', 'total_profit')}</th>
               <th className="actions-col">操作</th>
             </tr>
           </thead>
           <tbody>
-            {sorted.map((point) => {
+            {sorted.map((row) => {
+              const { point, cycles: pointCycles, lastTradeTime } = row
               const holding = point.holding_cycle
               const expanded = expandedPrice === point.price
               return (
@@ -130,15 +157,10 @@ export default function GridBoard({
                         }}
                       />
                     </td>
-                    <td className="price-cell">
+                    <td className={`price-cell ${holding ? 'price-holding' : ''}`}>
                       <span className="expand-caret">{expanded ? '▾' : '▸'}</span>
                       {fmtInteger(point.price)}
                       <span className="unit"> U</span>
-                    </td>
-                    <td>
-                      <span className={`badge ${holding ? 'holding' : 'idle'}`}>
-                        {holding ? '持仓中' : '空仓'}
-                      </span>
                     </td>
                     <td className="num">
                       {point.cycle_count}
@@ -150,19 +172,8 @@ export default function GridBoard({
                       <div className="cell-sub">{holding ? '持仓金额' : '下次投入'}</div>
                     </td>
                     <td>
-                      {holding ? (
-                        <div className="holding-brief">
-                          <div>
-                            买入 <b>{fmtPrice(holding.buy_fill_price)}</b>
-                            <span className="muted"> · {fmtDateTime(holding.buy_time)}</span>
-                          </div>
-                          <div className="target-line">
-                            目标卖价{' '}
-                            <b title={`吃单卖出目标价 ${fmtPrice(holding.target_sell_price_taker)} U`}>
-                              {fmtPrice(holding.target_sell_price_maker)}
-                            </b>
-                          </div>
-                        </div>
+                      {lastTradeTime ? (
+                        <span className="trade-time">{fmtDateTime(lastTradeTime)}</span>
                       ) : (
                         <span className="muted">—</span>
                       )}
@@ -213,9 +224,9 @@ export default function GridBoard({
                   </tr>
                   {expanded ? (
                     <tr className="point-expand-row">
-                      <td colSpan={8}>
+                      <td colSpan={7}>
                         <RecordsTable
-                          cycles={cyclesByPrice.get(point.price) ?? []}
+                          cycles={pointCycles}
                           onEdit={onEdit}
                           onSell={onSell}
                           onDelete={onDelete}

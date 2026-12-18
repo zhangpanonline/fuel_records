@@ -719,3 +719,13 @@
 .okx-grid .trigger-alerts .alert:first-child {
   margin-top: 0;
 }
+
+/* ── 持仓状态文字色与最近交易时间 ───────── */
+.okx-grid .price-cell.price-holding {
+  color: var(--amber);
+}
+
+.okx-grid .trade-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

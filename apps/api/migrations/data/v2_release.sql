@@ -73,3 +73,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.13');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20014, '2.0.14', '/api/v1/app/apk', '设置页全新布局：仅保留检查更新与退出登录，移除主题与数据库切换'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.14');
+
+-- v2.0.15：ETH 表格精简——持仓概览改为最近买卖时间，持仓状态用挂单点颜色区分，交易记录只显示买卖时间与累计手续费。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20015, '2.0.15', '/api/v1/app/apk', 'ETH 表格精简：最近买卖时间、持仓颜色区分、记录列简化'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.15');

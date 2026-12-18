@@ -7,9 +7,7 @@ import RecordsTable from './RecordsTable'
 interface GridBoardProps {
   points: GridPointState[]
   cycles: Cycle[]
-  onBuy: (point: GridPointState) => void
-  onSell: (cycle: Cycle) => void
-  onEdit: (cycle: Cycle) => void
+  onManage: () => void
   onToggleActive: (point: GridPointState) => void
 }
 
@@ -59,9 +57,7 @@ function sortValue(row: GridRow, key: GridSortKey): number | null {
 export default function GridBoard({
   points,
   cycles,
-  onBuy,
-  onSell,
-  onEdit,
+  onManage,
   onToggleActive,
 }: GridBoardProps) {
   const [sort, setSort] = useState<SortState<GridSortKey>>({ key: 'price', dir: 'desc' })
@@ -107,101 +103,90 @@ export default function GridBoard({
 
   return (
     <div className="card table-card">
+      <div className="board-toolbar">
+        <button type="button" className="btn primary sm" onClick={onManage}>
+          管理记录
+        </button>
+      </div>
       <div className="table-scroll">
-        <table className="data-table grid-table">
-          <thead>
-            <tr>
-              <th className="led-col" aria-label="挂单状态" />
-              <th>{header('挂单点', 'price')}</th>
-              <th className="num">{header('循环次数', 'cycle_count')}</th>
-              <th className="num">{header('投入金额', 'next_invest_amount')}</th>
-              <th>{header('最近交易时间', 'last_trade')}</th>
-              <th className="num">{header('累计收益', 'total_profit')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((row) => {
-              const { point, cycles: pointCycles, lastTradeTime } = row
-              const holding = point.holding_cycle
-              const expanded = expandedPrice === point.price
-              return (
-                <Fragment key={point.price}>
-                  <tr
-                    className={`${holding ? 'row-holding' : ''} ${expanded ? 'row-expanded' : ''} row-expandable`}
-                    onClick={() => setExpandedPrice(expanded ? null : point.price)}
-                  >
-                    <td className="led-col">
-                      <button
-                        type="button"
-                        className={`led ${point.is_active ? 'led-on' : 'led-off'}`}
-                        title={
-                          point.is_active
-                            ? '进行中（有挂单在途），点击标记为中断'
-                            : '已中断，点击标记为进行中'
-                        }
-                        aria-label={
-                          point.is_active ? '进行中，点击标记中断' : '已中断，点击标记进行中'
-                        }
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          const next = !point.is_active
-                          const ok = window.confirm(
-                            next
-                              ? `确认 ${fmtInteger(point.price)} U 网格点已挂好下一笔委托，标记为进行中（绿灯）？`
-                              : `确认将 ${fmtInteger(point.price)} U 网格点标记为中断（红灯）？`,
-                          )
-                          if (ok) onToggleActive(point)
-                        }}
-                      />
-                    </td>
-                    <td className="price-cell">
-                      {fmtInteger(point.price)}
-                      <span className="unit"> U</span>
-                    </td>
-                    <td className="num">
-                      {point.cycle_count}
-                      <span className="muted"> 次</span>
-                    </td>
-                    <td className="num">
-                      {holding ? fmtAmount(point.next_invest_amount) : fmtUsd(point.next_invest_amount)}
-                      <span className="muted"> U</span>
-                    </td>
-                    <td>
-                      {lastTradeTime ? (
-                        <span className="trade-datetime">
-                          <span>{fmtDate(lastTradeTime)}</span>
-                          <span className="trade-datetime-time">{fmtTime(lastTradeTime)}</span>
-                        </span>
-                      ) : (
-                        <span className="muted">—</span>
-                      )}
-                    </td>
-                    <td className={`num ${point.total_profit > 0 ? 'profit' : point.total_profit < 0 ? 'loss' : ''}`}>
-                      {point.total_profit > 0 ? '+' : ''}
-                      {fmtUsd(point.total_profit)}
-                    </td>
-                  </tr>
-                  {expanded ? (
-                    <tr className="point-expand-row">
-                      <td colSpan={6}>
-                        <div className="point-actions">
-                          <button
-                            type="button"
-                            className="btn primary sm"
-                            onClick={() => (holding ? onSell(holding) : onBuy(point))}
-                          >
-                            {holding ? '记录卖出' : '记录买入'}
-                          </button>
-                        </div>
-                        <RecordsTable cycles={pointCycles} onEdit={onEdit} />
-                      </td>
-                    </tr>
-                  ) : null}
-                </Fragment>
-              )
-            })}
-          </tbody>
-        </table>
+        <div className="grid-table">
+          <div className="grid-row grid-head">
+            <div className="cell led-col" aria-label="挂单状态" />
+            <div className="cell">{header('挂单点', 'price')}</div>
+            <div className="cell num">{header('次数', 'cycle_count')}</div>
+            <div className="cell num">{header('投入金额', 'next_invest_amount')}</div>
+            <div className="cell">{header('最近交易时间', 'last_trade')}</div>
+            <div className="cell num">{header('收益', 'total_profit')}</div>
+          </div>
+          {sorted.map((row) => {
+            const { point, cycles: pointCycles, lastTradeTime } = row
+            const holding = point.holding_cycle
+            const expanded = expandedPrice === point.price
+            return (
+              <Fragment key={point.price}>
+                <div
+                  className={`grid-row ${holding ? 'row-holding' : ''} ${expanded ? 'row-expanded' : ''} row-expandable`}
+                  onClick={() => setExpandedPrice(expanded ? null : point.price)}
+                >
+                  <div className="cell led-col">
+                    <button
+                      type="button"
+                      className={`led ${point.is_active ? 'led-on' : 'led-off'}`}
+                      title={
+                        point.is_active
+                          ? '进行中（有挂单在途），点击标记为中断'
+                          : '已中断，点击标记为进行中'
+                      }
+                      aria-label={
+                        point.is_active ? '进行中，点击标记中断' : '已中断，点击标记进行中'
+                      }
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        const next = !point.is_active
+                        const ok = window.confirm(
+                          next
+                            ? `确认 ${fmtInteger(point.price)} U 网格点已挂好下一笔委托，标记为进行中（绿灯）？`
+                            : `确认将 ${fmtInteger(point.price)} U 网格点标记为中断（红灯）？`,
+                        )
+                        if (ok) onToggleActive(point)
+                      }}
+                    />
+                  </div>
+                  <div className="cell price-cell">
+                    {fmtInteger(point.price)}
+                    <span className="unit"> U</span>
+                  </div>
+                  <div className="cell num">
+                    {point.cycle_count}
+                    <span className="muted"> 次</span>
+                  </div>
+                  <div className="cell num">
+                    {holding ? fmtAmount(point.next_invest_amount) : fmtUsd(point.next_invest_amount)}
+                    <span className="muted"> U</span>
+                  </div>
+                  <div className="cell">
+                    {lastTradeTime ? (
+                      <span className="trade-datetime">
+                        <span>{fmtDate(lastTradeTime)}</span>
+                        <span className="trade-datetime-time">{fmtTime(lastTradeTime)}</span>
+                      </span>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </div>
+                  <div className={`cell num ${point.total_profit > 0 ? 'profit' : point.total_profit < 0 ? 'loss' : ''}`}>
+                    {fmtUsd(point.total_profit)}
+                  </div>
+                </div>
+                {expanded ? (
+                  <div className="point-expand-row">
+                    <RecordsTable cycles={pointCycles} />
+                  </div>
+                ) : null}
+              </Fragment>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

@@ -5,7 +5,9 @@ import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface RecordsTableProps {
   cycles: Cycle[]
-  onEdit: (cycle: Cycle) => void
+  title?: string
+  emptyText?: string
+  onEdit?: (cycle: Cycle) => void
 }
 
 type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time'
@@ -23,8 +25,8 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
   }
 }
 
-/** 展开某挂单点后显示的该点交易记录明细（默认保持接口顺序，点表头可切换排序）。 */
-export default function RecordsTable({ cycles, onEdit }: RecordsTableProps) {
+/** 交易记录明细（默认保持接口顺序，点表头可切换排序；传入 onEdit 时点击行可编辑）。 */
+export default function RecordsTable({ cycles, title, emptyText, onEdit }: RecordsTableProps) {
   const [sort, setSort] = useState<SortState<RecordSortKey> | null>(null)
 
   const sorted = useMemo(() => {
@@ -46,12 +48,12 @@ export default function RecordsTable({ cycles, onEdit }: RecordsTableProps) {
   }
 
   if (cycles.length === 0) {
-    return <div className="point-records-empty">该挂单点暂无交易记录</div>
+    return <div className="point-records-empty">{emptyText ?? '该挂单点暂无交易记录'}</div>
   }
 
   return (
     <div className="point-records">
-      <div className="point-records-title">该挂单点交易记录（{cycles.length}）</div>
+      <div className="point-records-title">{title ?? `该挂单点交易记录（${cycles.length}）`}</div>
       <div className="table-scroll">
         <table className="data-table records-table">
           <thead>
@@ -66,8 +68,8 @@ export default function RecordsTable({ cycles, onEdit }: RecordsTableProps) {
             {sorted.map((cycle) => (
               <tr
                 key={cycle.id}
-                className={`record-row ${cycle.status === 'holding' ? 'row-holding' : ''}`}
-                onClick={() => onEdit(cycle)}
+                className={`${onEdit ? 'record-row ' : ''}${cycle.status === 'holding' ? 'row-holding' : ''}`}
+                onClick={onEdit ? () => onEdit(cycle) : undefined}
               >
                 <td>
                   <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>

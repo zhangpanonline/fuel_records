@@ -128,3 +128,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.24');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20025, '2.0.25', '/api/v1/app/apk', '表格文字更大行高更舒展；应用图标改为首页九宫格样式'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.25');
+
+-- v2.0.26：列改为次数/收益并去掉收益正号，列间距均分；交易记录操作统一收进表格右上角「管理记录」弹窗。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20026, '2.0.26', '/api/v1/app/apk', '精简列名与收益显示、均分列间距；右上角统一管理新增与修改'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.26');

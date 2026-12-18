@@ -15,11 +15,13 @@ import GridBoard from '../components/GridBoard'
 import BuyModal from '../components/BuyModal'
 import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
+import ManageModal from '../components/ManageModal'
 import Modal from '../components/Modal'
 import { fmtPrice, fmtUsd } from '../format'
 import '../okx-grid.css'
 
 type ModalState =
+  | { kind: 'manage' }
   | { kind: 'buy'; point?: GridPointState }
   | { kind: 'sell'; cycle: Cycle }
   | { kind: 'edit'; cycle: Cycle }
@@ -186,10 +188,19 @@ export default function OkxGridHome() {
             <GridBoard
               points={points}
               cycles={cycles}
+              onManage={() => setModal({ kind: 'manage' })}
+              onToggleActive={(point) => void handleToggleActive(point)}
+            />
+          ) : null}
+
+          {modal?.kind === 'manage' ? (
+            <ManageModal
+              points={points}
+              cycles={cycles}
+              onClose={() => setModal(null)}
               onBuy={(point) => setModal({ kind: 'buy', point })}
               onSell={(cycle) => setModal({ kind: 'sell', cycle })}
               onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
-              onToggleActive={(point) => void handleToggleActive(point)}
             />
           ) : null}
 

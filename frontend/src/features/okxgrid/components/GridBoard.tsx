@@ -157,7 +157,7 @@ export default function GridBoard({
                         }}
                       />
                     </td>
-                    <td className={`price-cell ${holding ? 'price-holding' : ''}`}>
+                    <td className="price-cell">
                       {fmtInteger(point.price)}
                       <span className="unit"> U</span>
                     </td>

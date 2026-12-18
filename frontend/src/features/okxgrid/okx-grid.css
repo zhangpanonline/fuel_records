@@ -710,15 +710,7 @@
   margin-top: 0;
 }
 
-/* ── 持仓状态文字色与最近交易时间 ───────── */
-.okx-grid .price-cell.price-holding {
-  color: #627eea;
-}
-
-.okx-grid .price-cell.price-holding .unit {
-  color: #627eea;
-}
-
+/* ── 最近交易时间 ───────────────────────── */
 .okx-grid .trade-datetime {
   display: inline-flex;
   flex-direction: column;

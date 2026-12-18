@@ -98,3 +98,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.18');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20019, '2.0.19', '/api/v1/app/apk', '移除挂单点折叠箭头；未卖出时间仅显示横线'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.19');
+
+-- v2.0.20：持仓状态已由行高亮与左侧色条区分，移除挂单点文字与单位 U 的持仓蓝。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20020, '2.0.20', '/api/v1/app/apk', '持仓状态由表格行边框区分，挂单点文字恢复默认色'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.20');

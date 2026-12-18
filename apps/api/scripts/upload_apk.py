@@ -38,7 +38,7 @@ CONTENT_TYPE = "application/vnd.android.package-archive"
 async def upload(url: str, apk_path: Path) -> None:
     """把 APK 字节 upsert 进 app_artifacts(name='apk')。"""
     # 官方概念：create_async_engine 接受 SQLAlchemy 异步 URL；当前实现：调用方显式传 v2 prod 连接串
-    engine = create_async_engine(url)
+    engine = create_async_engine(url, connect_args={"statement_cache_size": 0})
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     payload = apk_path.read_bytes()
     # 官方概念：Path.read_bytes() 一次读入 bytes；当前实现：3~4MB 可接受，写入 bytea

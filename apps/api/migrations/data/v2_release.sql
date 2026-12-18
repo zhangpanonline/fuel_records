@@ -113,3 +113,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.21');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20022, '2.0.22', '/api/v1/app/apk', '交易记录移除净收益列'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.22');
+
+-- v2.0.23：挂单点表格移除操作列与指示灯表头文字，操作移入展开明细，整体更紧凑避免横向滚动。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20023, '2.0.23', '/api/v1/app/apk', '表格移除操作列与指示灯表头，操作移入展开明细，整体更紧凑'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.23');

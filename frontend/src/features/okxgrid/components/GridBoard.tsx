@@ -113,13 +113,12 @@ export default function GridBoard({
         <table className="data-table grid-table">
           <thead>
             <tr>
-              <th className="led-col">指示灯</th>
+              <th className="led-col" aria-label="挂单状态" />
               <th>{header('挂单点', 'price')}</th>
               <th className="num">{header('循环次数', 'cycle_count')}</th>
               <th className="num">{header('投入金额', 'next_invest_amount')}</th>
               <th>{header('最近交易时间', 'last_trade')}</th>
               <th className="num">{header('累计收益', 'total_profit')}</th>
-              <th className="actions-col">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -183,49 +182,21 @@ export default function GridBoard({
                       {point.total_profit > 0 ? '+' : ''}
                       {fmtUsd(point.total_profit)}
                     </td>
-                    <td className="actions-col">
-                      <div className="row-actions">
-                        {holding ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn primary sm"
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                onSell(holding)
-                              }}
-                            >
-                              记录卖出
-                            </button>
-                            <button
-                              type="button"
-                              className="btn ghost sm"
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                onEdit(holding)
-                              }}
-                            >
-                              编辑
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn primary sm"
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              onBuy(point)
-                            }}
-                          >
-                            记录买入
-                          </button>
-                        )}
-                      </div>
-                    </td>
                   </tr>
                   {expanded ? (
                     <tr className="point-expand-row">
-                      <td colSpan={7}>
+                      <td colSpan={6}>
+                        {holding ? null : (
+                          <div className="point-actions">
+                            <button
+                              type="button"
+                              className="btn primary sm"
+                              onClick={() => onBuy(point)}
+                            >
+                              记录买入
+                            </button>
+                          </div>
+                        )}
                         <RecordsTable
                           cycles={pointCycles}
                           onEdit={onEdit}

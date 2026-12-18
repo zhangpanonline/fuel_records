@@ -253,19 +253,19 @@
 }
 .okx-grid .data-table th {
   text-align: left;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--muted);
   background: #fafbfe;
-  padding: 8px 9px;
+  padding: 6px 4px;
   border-bottom: 1px solid var(--line);
   white-space: normal;
 }
 .okx-grid .data-table td {
-  padding: 7px 9px;
+  padding: 6px 4px;
   border-bottom: 1px solid var(--line-soft);
-  font-size: 12px;
+  font-size: 11px;
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
@@ -311,9 +311,15 @@
   white-space: nowrap;
 }
 .okx-grid .price-cell .unit {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   color: var(--muted);
+}
+.okx-grid .point-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 6px;
 }
 .okx-grid .muted {
   color: var(--muted);
@@ -607,7 +613,7 @@
 .okx-grid .th-sort {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   border: none;
   background: transparent;
   padding: 0;
@@ -623,15 +629,15 @@
 }
 
 .okx-grid .sort-arrow {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--accent);
 }
 
 /* ── 指示灯与展开行 ─────────────────────── */
 .okx-grid .data-table .led-col {
   width: 1%;
-  padding-left: 8px;
-  padding-right: 4px;
+  padding-left: 6px;
+  padding-right: 2px;
   text-align: center;
   white-space: nowrap;
 }
@@ -711,6 +717,6 @@
 }
 
 .okx-grid .trade-datetime-time {
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: var(--muted);
 }

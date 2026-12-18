@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import Modal from './Modal'
+import { getErrorMessage } from '../api'
 import type { Cycle, FeeType, GridConfig, SellPayload } from '../types'
 import { ceil2, previewSell, targetSellPrice } from '../calc'
 import {
@@ -76,7 +77,7 @@ export default function SellModal({ config, cycle, onClose, onSubmit }: SellModa
         sell_fee_type: sellFeeType,
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '保存失败')
+      setError(getErrorMessage(err, '保存失败'))
       setSubmitting(false)
     }
   }

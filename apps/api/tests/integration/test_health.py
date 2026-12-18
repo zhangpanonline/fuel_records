@@ -13,5 +13,5 @@ def test_health() -> None:
     data = response.json()
     assert data["status"] == "ok"
     assert data["version"] == "2.0.0"
-    assert set(data["domains"]) == {"fuel", "expense"}
+    assert set(data["domains"]) == {"fuel", "expense", "okxgrid"}
     assert isinstance(data["pid"], int)

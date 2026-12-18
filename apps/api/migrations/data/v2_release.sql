@@ -38,3 +38,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.6');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20007, '2.0.7', '/api/v1/app/apk', '移除文档模块：九宫格首页去掉文档入口'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.7');
+
+-- v2.0.8：okx-grid 并入主 App——九宫格新增网格入口，后端新增 okx_grid_cycles 表与 /api/v1/okx-grid/* 接口。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20008, '2.0.8', '/api/v1/app/apk', '新增网格套利手动交易记录入口（九宫格）'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.8');

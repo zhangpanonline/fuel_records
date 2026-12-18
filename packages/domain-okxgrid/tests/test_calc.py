@@ -1,10 +1,10 @@
-"""手续费与净收益计算单元测试。"""
+"""网格套利手续费与净收益计算单元测试。"""
 
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.calc import compute_metrics, target_sell_price
-from app.config import GRID_POINTS, build_grid_points
+from domain_okxgrid.calc import compute_metrics, target_sell_price
+from domain_okxgrid.constants import GRID_POINTS, build_grid_points
 
 BUY_TIME = datetime(2026, 12, 1, 8, 0, tzinfo=UTC)
 SELL_TIME = datetime(2026, 12, 2, 10, 30, tzinfo=UTC)
@@ -52,7 +52,6 @@ def test_sell_at_target_maker_yields_10_percent_net() -> None:
     assert abs(m.profit_rate - Decimal("0.10")) < Decimal("1e-15")
     assert m.meets_target is True
     assert m.cycle_duration_seconds == (SELL_TIME - BUY_TIME).total_seconds()
-    # 净回款 = 本金 + 盈利 = 下一次投入金额
     assert abs(m.sell_net - Decimal("110")) < Decimal("1e-15")
 
 

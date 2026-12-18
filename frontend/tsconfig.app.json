@@ -20,7 +20,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@fuel/*": ["./src/features/fuel/*"],
-      "@expense/*": ["./src/features/expense/*"]
+      "@expense/*": ["./src/features/expense/*"],
+      "@okxgrid/*": ["./src/features/okxgrid/*"]
     },
 
     /* Linting */

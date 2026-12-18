@@ -8,8 +8,9 @@ from fastapi import FastAPI
 
 import domain_expense
 import domain_fuel
+import domain_okxgrid
 import fuel_core
-from app.api import app_router, auth_router, expense_router, fuel_router  # 当前实现：fuel / expense / auth / app 四组路由统一装配
+from app.api import app_router, auth_router, expense_router, fuel_router, okx_grid_router  # 当前实现：fuel / expense / okx_grid / auth / app 五组路由统一装配
 from app.core.middleware import register_middleware # 导入中间件注册函数
 from fastapi.exceptions import RequestValidationError  # 官方概念：FastAPI 参数校验异常类，请求体/参数不符合 Pydantic 模型时抛出
 from starlette.exceptions import HTTPException  # 官方概念：Starlette 协议级异常类（404 路径不存在、405 方法不允许等）
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     # 官方概念：include_router 把 APIRouter 上定义的路由批量挂到应用；当前实现：油耗域接口进入 /api/v1/*
     application.include_router(fuel_router)
     application.include_router(expense_router)
+    application.include_router(okx_grid_router)
     application.include_router(auth_router)
     application.include_router(app_router)
     # 官方概念：include_router 可多次调用，各域路由独立自治；当前实现：认证进入 /api/v1/auth/*，版本进入 /api/v1/app/*
@@ -64,7 +66,7 @@ def create_app() -> FastAPI:
             "status": "ok",
             "version": fuel_core.__version__,
             "pid": os.getpid(),
-            "domains": [domain_fuel.name, domain_expense.name],
+            "domains": [domain_fuel.name, domain_expense.name, domain_okxgrid.name],
         }
 
     return application

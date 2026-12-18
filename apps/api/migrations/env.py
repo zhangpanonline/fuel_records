@@ -17,6 +17,7 @@ from fuel_core.orm import Base  # 当前实现：共享内核里的声明式基�
 
 from domain_fuel import model as fuel_model  # 官方概念：import 子模块会执行其顶层代码，把 ORM 类注册进 Base.metadata；当前实现：autogenerate 必须先导入域模型，否则看不到新表
 from domain_expense import model as expense_model  # 当前实现：批 8 的支出与分类表同样要注册进同一份 metadata
+from domain_okxgrid import model as okxgrid_model  # 当前实现：网格套利交易循环表注册进同一份 metadata
 from app.model import user as user_model  # 当前实现：批 9 用户表与 app_versions 表注册进同一份 metadata
 from app.model import app_version as app_version_model  # 当前实现：外键 users.id 与版本表一起 autogenerate
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.config import FEE_RATES, TAKE_PROFIT_RATE
+from domain_okxgrid.constants import FEE_RATES, TAKE_PROFIT_RATE
 
 ONE = Decimal("1")
 # 用于“达标”判定的极小容差：目标价由除法算出，Decimal 有限精度可能差 1e-27 量级
@@ -21,7 +21,7 @@ TARGET_EPS = Decimal("1e-9")
 
 
 def ensure_utc(value: datetime) -> datetime:
-    """统一成 UTC 时区时间：SQLite 不保留时区，读出来是 naive 时按 UTC 处理。"""
+    """统一成 UTC 时区时间：数据库读出的 naive 时间按 UTC 处理。"""
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)

@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import Modal from './Modal'
+import { getErrorMessage } from '../api'
 import type {
   Cycle,
   CycleUpdatePayload,
@@ -91,7 +92,7 @@ export default function EditModal({ config, cycle, points, onClose, onSubmit }: 
         note: note.trim() ? note.trim() : null,
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '保存失败')
+      setError(getErrorMessage(err, '保存失败'))
       setSubmitting(false)
     }
   }

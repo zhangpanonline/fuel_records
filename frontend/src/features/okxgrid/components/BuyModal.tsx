@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import Modal from './Modal'
+import { getErrorMessage } from '../api'
 import type { CyclePayload, FeeType, GridConfig, GridPointState } from '../types'
 import { previewBuy, targetSellPrice } from '../calc'
 import { fmtPrice, fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
@@ -73,7 +74,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
         note: note.trim() ? note.trim() : null,
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '保存失败')
+      setError(getErrorMessage(err, '保存失败'))
       setSubmitting(false)
     }
   }

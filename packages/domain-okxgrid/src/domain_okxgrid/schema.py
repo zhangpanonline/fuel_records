@@ -6,8 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.calc import ensure_utc
-from app.config import GRID_POINT_SET
+from domain_okxgrid.calc import ensure_utc
+from domain_okxgrid.constants import GRID_POINT_SET
 
 FeeType = Literal["maker", "taker"]
 

@@ -1,4 +1,4 @@
-:root {
+.okx-grid {
   --bg: #f2f5fa;
   --card: #ffffff;
   --ink: #0f172a;
@@ -16,40 +16,23 @@
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
   color: var(--ink);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
-* {
-  box-sizing: border-box;
+.okx-grid .app {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px 0 48px;
 }
 
-body {
-  margin: 0;
-  background:
-    radial-gradient(900px 400px at 100% -10%, rgba(79, 70, 229, 0.1), transparent 60%),
-    radial-gradient(700px 300px at -10% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
-    var(--bg);
-  min-height: 100vh;
-}
-
-button,
-input,
-select,
-textarea {
+.okx-grid button,
+.okx-grid input,
+.okx-grid select,
+.okx-grid textarea {
   font: inherit;
 }
 
-.app {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
-}
-
 /* ── 顶部 ─────────────────────────────── */
-.topbar {
+.okx-grid .topbar {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -57,27 +40,23 @@ textarea {
   flex-wrap: wrap;
   margin-bottom: 22px;
 }
-
-.topbar h1 {
+.okx-grid .topbar h1 {
   margin: 0;
   font-size: 23px;
   letter-spacing: -0.01em;
 }
-
-.subtitle {
+.okx-grid .subtitle {
   margin: 6px 0 0;
   font-size: 13px;
   color: var(--muted);
 }
-
-.chips {
+.okx-grid .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   max-width: 620px;
 }
-
-.chip {
+.okx-grid .chip {
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -87,16 +66,14 @@ textarea {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 /* ── 统计卡片 ─────────────────────────── */
-.stats-grid {
+.okx-grid .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
-
-.stat-card {
+.okx-grid .stat-card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -106,49 +83,41 @@ textarea {
   gap: 4px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
-.stat-label {
+.okx-grid .stat-label {
   font-size: 12px;
   color: var(--muted);
 }
-
-.stat-value {
+.okx-grid .stat-value {
   font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
 }
-
-.stat-value small {
+.okx-grid .stat-value small {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }
-
-.stat-sub {
+.okx-grid .stat-sub {
   font-size: 12px;
   color: var(--muted);
 }
-
-.profit {
+.okx-grid .profit {
   color: var(--profit);
 }
-
-.loss {
+.okx-grid .loss {
   color: var(--loss);
 }
-
 /* ── Tabs ─────────────────────────────── */
-.tabs-bar {
+.okx-grid .tabs-bar {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
-
-.tab {
+.okx-grid .tab {
   border: 1px solid transparent;
   background: transparent;
   color: #475569;
@@ -161,17 +130,14 @@ textarea {
     background 0.15s,
     color 0.15s;
 }
-
-.tab:hover {
+.okx-grid .tab:hover {
   background: rgba(255, 255, 255, 0.7);
 }
-
-.tab.active {
+.okx-grid .tab.active {
   background: var(--ink);
   color: #fff;
 }
-
-.tab-count {
+.okx-grid .tab-count {
   display: inline-block;
   margin-left: 4px;
   padding: 0 7px;
@@ -180,23 +146,19 @@ textarea {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-
-.tab.active .tab-count {
+.okx-grid .tab.active .tab-count {
   background: rgba(255, 255, 255, 0.22);
 }
-
-.tabs-spacer {
+.okx-grid .tabs-spacer {
   flex: 1;
 }
-
-.board-hint {
+.okx-grid .board-hint {
   margin: 0 0 10px;
   font-size: 12.5px;
   color: var(--muted);
 }
-
 /* ── 按钮 ─────────────────────────────── */
-.btn {
+.okx-grid .btn {
   border-radius: 9px;
   padding: 8px 14px;
   font-size: 13px;
@@ -209,52 +171,42 @@ textarea {
     transform 0.05s;
   white-space: nowrap;
 }
-
-.btn:active {
+.okx-grid .btn:active {
   transform: translateY(1px);
 }
-
-.btn:disabled {
+.okx-grid .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
-
-.btn.primary {
+.okx-grid .btn.primary {
   background: var(--accent);
   color: #fff;
 }
-
-.btn.primary:hover:not(:disabled) {
+.okx-grid .btn.primary:hover:not(:disabled) {
   background: var(--accent-dark);
 }
-
-.btn.ghost {
+.okx-grid .btn.ghost {
   background: #fff;
   border-color: #d9e0eb;
   color: #334155;
 }
-
-.btn.ghost:hover:not(:disabled) {
+.okx-grid .btn.ghost:hover:not(:disabled) {
   background: #f8fafc;
 }
-
-.btn.danger {
+.okx-grid .btn.danger {
   background: #fff;
   border-color: #fecaca;
   color: var(--loss);
 }
-
-.btn.danger:hover:not(:disabled) {
+.okx-grid .btn.danger:hover:not(:disabled) {
   background: #fef2f2;
 }
-
-.btn.sm {
+.okx-grid .btn.sm {
   padding: 5px 10px;
   font-size: 12px;
   border-radius: 8px;
 }
-
-.icon-btn {
+.okx-grid .icon-btn {
   border: none;
   background: transparent;
   width: 32px;
@@ -265,13 +217,11 @@ textarea {
   color: var(--muted);
   cursor: pointer;
 }
-
-.icon-btn:hover {
+.okx-grid .icon-btn:hover {
   background: var(--line-soft);
   color: var(--ink);
 }
-
-.link-btn {
+.okx-grid .link-btn {
   border: none;
   background: transparent;
   color: var(--accent);
@@ -280,38 +230,31 @@ textarea {
   cursor: pointer;
   padding: 0;
 }
-
-.link-btn:hover {
+.okx-grid .link-btn:hover {
   text-decoration: underline;
 }
-
 /* ── 卡片与表格 ───────────────────────── */
-.card {
+.okx-grid .card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
-.table-card {
+.okx-grid .table-card {
   overflow: hidden;
 }
-
-.table-scroll {
+.okx-grid .table-scroll {
   overflow-x: auto;
 }
-
-.data-table {
+.okx-grid .data-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 860px;
 }
-
-.records-table {
+.okx-grid .records-table {
   min-width: 1120px;
 }
-
-.data-table th {
+.okx-grid .data-table th {
   text-align: left;
   font-size: 12px;
   font-weight: 600;
@@ -321,97 +264,79 @@ textarea {
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
-
-.data-table td {
+.okx-grid .data-table td {
   padding: 11px 12px;
   border-bottom: 1px solid var(--line-soft);
   font-size: 13px;
   vertical-align: middle;
 }
-
-.data-table tbody tr:last-child td {
+.okx-grid .data-table tbody tr:last-child td {
   border-bottom: none;
 }
-
-.data-table tbody tr:hover {
+.okx-grid .data-table tbody tr:hover {
   background: #fafbff;
 }
-
-.data-table .num {
+.okx-grid .data-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-.data-table th.num {
+.okx-grid .data-table th.num {
   text-align: right;
 }
-
-.actions-col {
+.okx-grid .actions-col {
   text-align: right;
   white-space: nowrap;
 }
-
-.data-table th.actions-col {
+.okx-grid .data-table th.actions-col {
   text-align: right;
 }
-
-.row-actions {
+.okx-grid .row-actions {
   display: inline-flex;
   gap: 6px;
   justify-content: flex-end;
 }
-
-.row-holding {
+.okx-grid .row-holding {
   background: #fffdf4;
 }
-
-.row-holding:hover {
+.okx-grid .row-holding:hover {
   background: #fffbea !important;
 }
-
-.row-holding td:first-child {
+.okx-grid .row-holding td:first-child {
   box-shadow: inset 3px 0 0 #f59e0b;
 }
-
-.price-cell {
+.okx-grid .price-cell {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-.price-cell .unit {
+.okx-grid .price-cell .unit {
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
 }
-
-.muted {
+.okx-grid .muted {
   color: var(--muted);
   font-weight: 400;
 }
-
-.cell-main {
+.okx-grid .cell-main {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   white-space: nowrap;
 }
-
-.cell-sub {
+.okx-grid .cell-sub {
   margin-top: 3px;
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
 }
-
-.cell-sub b {
+.okx-grid .cell-sub b {
   color: #334155;
   font-weight: 600;
 }
-
-.fee-tag {
+.okx-grid .fee-tag {
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 6px;
@@ -419,23 +344,19 @@ textarea {
   color: #475569;
   white-space: nowrap;
 }
-
-.holding-brief {
+.okx-grid .holding-brief {
   display: flex;
   flex-direction: column;
   gap: 3px;
   white-space: nowrap;
 }
-
-.holding-brief b {
+.okx-grid .holding-brief b {
   font-variant-numeric: tabular-nums;
 }
-
-.target-line b {
+.okx-grid .target-line b {
   color: var(--accent-dark);
 }
-
-.badge {
+.okx-grid .badge {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
@@ -443,74 +364,61 @@ textarea {
   font-weight: 600;
   white-space: nowrap;
 }
-
-.badge.holding {
+.okx-grid .badge.holding {
   background: var(--amber-bg);
   color: var(--amber);
 }
-
-.badge.idle {
+.okx-grid .badge.idle {
   background: #eef2f7;
   color: #64748b;
 }
-
-.badge.closed {
+.okx-grid .badge.closed {
   background: #e0e7ff;
   color: #3730a3;
 }
-
-.badge.ok {
+.okx-grid .badge.ok {
   background: #dcfce7;
   color: #15803d;
 }
-
-.badge.fail {
+.okx-grid .badge.fail {
   background: #fee2e2;
   color: #b91c1c;
 }
-
-.badge.pending {
+.okx-grid .badge.pending {
   background: var(--amber-bg);
   color: var(--amber);
 }
-
-.empty-card {
+.okx-grid .empty-card {
   padding: 46px 24px;
   text-align: center;
 }
-
-.empty-title {
+.okx-grid .empty-title {
   margin: 0 0 8px;
   font-size: 16px;
   font-weight: 700;
 }
-
-.empty-desc {
+.okx-grid .empty-desc {
   margin: 0 auto;
   max-width: 440px;
   font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
 }
-
-.state-box {
+.okx-grid .state-box {
   padding: 36px 20px;
   text-align: center;
   color: var(--muted);
   font-size: 14px;
   margin-bottom: 16px;
 }
-
-.state-box p {
+.okx-grid .state-box p {
   margin: 0 0 10px;
 }
-
-.error-box {
+.okx-grid .error-box {
   color: var(--loss);
 }
-
 /* ── 弹窗与表单 ───────────────────────── */
-.modal-overlay {
+.okx-grid .modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
@@ -521,8 +429,7 @@ textarea {
   padding: 16px;
   z-index: 50;
 }
-
-.modal {
+.okx-grid .modal {
   width: 100%;
   max-width: 580px;
   max-height: 92vh;
@@ -532,60 +439,49 @@ textarea {
   padding: 20px 22px 18px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
 }
-
-.modal-head {
+.okx-grid .modal-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 14px;
 }
-
-.modal-head h2 {
+.okx-grid .modal-head h2 {
   margin: 0;
   font-size: 18px;
 }
-
-.modal-subtitle {
+.okx-grid .modal-subtitle {
   margin: 4px 0 0;
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
 }
-
-.form-grid {
+.okx-grid .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-
-.field {
+.okx-grid .field {
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
 }
-
-.field > span {
+.okx-grid .field > span {
   font-size: 12px;
   font-weight: 600;
   color: #475569;
 }
-
-.field-full {
+.okx-grid .field-full {
   grid-column: 1 / -1;
 }
-
-.field-label-row {
+.okx-grid .field-label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
-
-.field input,
-.field select,
-.field textarea {
+.okx-grid .field input, .okx-grid .field select, .okx-grid .field textarea {
   width: 100%;
   border: 1px solid #d6deea;
   border-radius: 9px;
@@ -598,40 +494,31 @@ textarea {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-
-.field textarea {
+.okx-grid .field textarea {
   resize: vertical;
 }
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
+.okx-grid .field input:focus, .okx-grid .field select:focus, .okx-grid .field textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }
-
-.field-hint {
+.okx-grid .field-hint {
   font-size: 11px;
   color: var(--muted);
 }
-
-.field input[type='datetime-local'] {
+.okx-grid .field input[type='datetime-local'] {
   font-variant-numeric: tabular-nums;
 }
-
-.form-section-title {
+.okx-grid .form-section-title {
   margin: 14px 0 8px;
   font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
-
-.form > .form-section-title:first-child {
+.okx-grid .form > .form-section-title:first-child {
   margin-top: 0;
 }
-
-.summary-grid {
+.okx-grid .summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px 14px;
@@ -641,25 +528,21 @@ textarea {
   border-radius: 12px;
   margin-bottom: 14px;
 }
-
-.summary-grid > div {
+.okx-grid .summary-grid > div {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
 }
-
-.summary-grid span {
+.okx-grid .summary-grid span {
   color: var(--muted);
 }
-
-.summary-grid b {
+.okx-grid .summary-grid b {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-
-.preview {
+.okx-grid .preview {
   margin-top: 14px;
   padding: 12px 14px;
   border: 1px dashed #cbd5e1;
@@ -667,15 +550,13 @@ textarea {
   background: #f8fafc;
   font-size: 13px;
 }
-
-.preview-title {
+.okx-grid .preview-title {
   font-size: 12px;
   font-weight: 700;
   color: #475569;
   margin-bottom: 8px;
 }
-
-.preview-row {
+.okx-grid .preview-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -683,66 +564,53 @@ textarea {
   padding: 3px 0;
   color: #475569;
 }
-
-.preview-row b {
+.okx-grid .preview-row b {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-
-.preview-note {
+.okx-grid .preview-note {
   margin: 8px 0 0;
   font-size: 11.5px;
   color: var(--muted);
   line-height: 1.6;
 }
-
-.alert {
+.okx-grid .alert {
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 12.5px;
   line-height: 1.6;
 }
-
-.alert.warn {
+.okx-grid .alert.warn {
   background: #fff7ed;
   border: 1px solid #fed7aa;
   color: #9a3412;
 }
-
-.alert.error {
+.okx-grid .alert.error {
   background: #fef2f2;
   border: 1px solid #fecaca;
   color: #991b1b;
 }
-
-.modal-actions {
+.okx-grid .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
 }
-
 @media (max-width: 640px) {
-  .app {
-    padding: 18px 12px 48px;
-  }
-
-  .topbar h1 {
+.okx-grid .topbar h1 {
     font-size: 19px;
   }
-
-  .form-grid,
-  .summary-grid {
+.okx-grid .form-grid, .okx-grid .summary-grid {
     grid-template-columns: 1fr;
   }
-
-  .modal {
+.okx-grid .modal {
     padding: 16px 14px;
   }
-
-  .stat-value {
+.okx-grid .stat-value {
     font-size: 20px;
   }
+
 }
+

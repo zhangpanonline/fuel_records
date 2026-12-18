@@ -13,7 +13,9 @@
         "no-restricted-imports": ["error", {
           "patterns": [
             { "group": ["@expense/*"], "message": "领域隔离：fuel 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
-            { "group": ["../../features/expense/*", "../expense/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
+            { "group": ["@okxgrid/*"], "message": "领域隔离：fuel 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["../../features/expense/*", "../expense/*"], "message": "领域隔离：禁止用相对路径跨领域引用" },
+            { "group": ["../../features/okxgrid/*", "../okxgrid/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
           ]
         }]
       }
@@ -24,7 +26,22 @@
         "no-restricted-imports": ["error", {
           "patterns": [
             { "group": ["@fuel/*"], "message": "领域隔离：expense 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
-            { "group": ["../../features/fuel/*", "../fuel/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
+            { "group": ["@okxgrid/*"], "message": "领域隔离：expense 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["../../features/fuel/*", "../fuel/*"], "message": "领域隔离：禁止用相对路径跨领域引用" },
+            { "group": ["../../features/okxgrid/*", "../okxgrid/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/features/okxgrid/**/*.ts", "src/features/okxgrid/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["@fuel/*"], "message": "领域隔离：okxgrid 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["@expense/*"], "message": "领域隔离：okxgrid 不得依赖其它业务领域，共享代码请下沉到 @/（shared）" },
+            { "group": ["../../features/fuel/*", "../fuel/*"], "message": "领域隔离：禁止用相对路径跨领域引用" },
+            { "group": ["../../features/expense/*", "../expense/*"], "message": "领域隔离：禁止用相对路径跨领域引用" }
           ]
         }]
       }

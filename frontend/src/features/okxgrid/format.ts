@@ -49,6 +49,24 @@ export function fmtDuration(seconds: number | null | undefined): string {
   return `${secs}秒`
 }
 
+/** 日期部分：YYYY-MM-DD（本地时区）。 */
+export function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return '—'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** 时间部分：HH:mm（本地时区，24 小时制）。 */
+export function fmtTime(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return '—'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return '—'
   const date = new Date(iso)

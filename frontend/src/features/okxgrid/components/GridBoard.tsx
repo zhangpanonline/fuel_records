@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import type { Cycle, GridPointState } from '../types'
-import { fmtAmount, fmtDateTime, fmtInteger, fmtUsd } from '../format'
+import { fmtAmount, fmtDate, fmtInteger, fmtTime, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 import RecordsTable from './RecordsTable'
 
@@ -117,7 +117,7 @@ export default function GridBoard({
               <th>{header('挂单点', 'price')}</th>
               <th className="num">{header('循环次数', 'cycle_count')}</th>
               <th className="num">{header('投入金额', 'next_invest_amount')}</th>
-              <th>{header('最近买入或卖出时间', 'last_trade')}</th>
+              <th>{header('最近交易时间', 'last_trade')}</th>
               <th className="num">{header('累计收益', 'total_profit')}</th>
               <th className="actions-col">操作</th>
             </tr>
@@ -173,7 +173,10 @@ export default function GridBoard({
                     </td>
                     <td>
                       {lastTradeTime ? (
-                        <span className="trade-time">{fmtDateTime(lastTradeTime)}</span>
+                        <span className="trade-datetime">
+                          <span>{fmtDate(lastTradeTime)}</span>
+                          <span className="trade-datetime-time">{fmtTime(lastTradeTime)}</span>
+                        </span>
                       ) : (
                         <span className="muted">—</span>
                       )}

@@ -725,7 +725,19 @@
   color: #627eea;
 }
 
-.okx-grid .trade-time {
+.okx-grid .price-cell.price-holding .unit {
+  color: #627eea;
+}
+
+.okx-grid .trade-datetime {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.3;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.okx-grid .trade-datetime-time {
+  font-size: 10.5px;
+  color: var(--muted);
 }

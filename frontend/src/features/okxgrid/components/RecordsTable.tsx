@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Cycle } from '../types'
-import { fmtDateTime, fmtDuration, fmtPct, fmtPrice, fmtUsd } from '../format'
+import { fmtDate, fmtPct, fmtTime, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface RecordsTableProps {
@@ -10,15 +10,7 @@ interface RecordsTableProps {
   onDelete: (cycle: Cycle) => void
 }
 
-type RecordSortKey =
-  | 'status'
-  | 'invest_amount'
-  | 'buy_time'
-  | 'sell_time'
-  | 'fee_total'
-  | 'profit'
-  | 'target'
-  | 'duration'
+type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time' | 'profit'
 
 function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
   switch (key) {
@@ -30,14 +22,8 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
       return new Date(cycle.buy_time).getTime()
     case 'sell_time':
       return cycle.sell_time ? new Date(cycle.sell_time).getTime() : null
-    case 'fee_total':
-      return cycle.buy_fee + (cycle.sell_fee ?? 0)
     case 'profit':
       return cycle.profit
-    case 'target':
-      return cycle.meets_target === null ? null : cycle.meets_target ? 1 : 0
-    case 'duration':
-      return cycle.cycle_duration_seconds
   }
 }
 
@@ -78,82 +64,68 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
               <th className="num">{header('投入金额', 'invest_amount')}</th>
               <th>{header('买入时间', 'buy_time')}</th>
               <th>{header('卖出时间', 'sell_time')}</th>
-              <th className="num">{header('手续费合计', 'fee_total')}</th>
               <th className="num">{header('净收益', 'profit')}</th>
-              <th>{header('10% 校验', 'target')}</th>
-              <th>{header('循环周期', 'duration')}</th>
               <th className="actions-col">操作</th>
             </tr>
           </thead>
           <tbody>
-            {sorted.map((cycle) => {
-              const feeTotal = cycle.buy_fee + (cycle.sell_fee ?? 0)
-              return (
-                <tr key={cycle.id} className={cycle.status === 'holding' ? 'row-holding' : ''}>
-                  <td>
-                    <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
-                      {cycle.status === 'holding' ? '持仓中' : '已平仓'}
+            {sorted.map((cycle) => (
+              <tr key={cycle.id} className={cycle.status === 'holding' ? 'row-holding' : ''}>
+                <td>
+                  <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
+                    {cycle.status === 'holding' ? '持仓中' : '已平仓'}
+                  </span>
+                </td>
+                <td className="num">
+                  {fmtUsd(cycle.invest_amount)}
+                  <span className="muted"> U</span>
+                </td>
+                <td>
+                  <span className="trade-datetime">
+                    <span>{fmtDate(cycle.buy_time)}</span>
+                    <span className="trade-datetime-time">{fmtTime(cycle.buy_time)}</span>
+                  </span>
+                </td>
+                <td>
+                  {cycle.status === 'closed' ? (
+                    <span className="trade-datetime">
+                      <span>{fmtDate(cycle.sell_time)}</span>
+                      <span className="trade-datetime-time">{fmtTime(cycle.sell_time)}</span>
                     </span>
-                  </td>
-                  <td className="num">
-                    {fmtUsd(cycle.invest_amount)}
-                    <span className="muted"> U</span>
-                  </td>
-                  <td>
-                    <div className="cell-main">{fmtDateTime(cycle.buy_time)}</div>
-                  </td>
-                  <td>
-                    {cycle.status === 'closed' ? (
-                      <div className="cell-main">{fmtDateTime(cycle.sell_time)}</div>
-                    ) : (
-                      <span className="muted">— 持仓中</span>
-                    )}
-                  </td>
-                  <td className="num">{fmtUsd(feeTotal, 4)}</td>
-                  <td className="num">
-                    {cycle.status === 'closed' && cycle.profit != null ? (
-                      <>
-                        <span className={cycle.profit >= 0 ? 'profit' : 'loss'}>
-                          {cycle.profit >= 0 ? '+' : ''}
-                          {fmtUsd(cycle.profit)} U
-                        </span>
-                        <div className="cell-sub">{fmtPct(cycle.profit_rate)}</div>
-                      </>
-                    ) : (
-                      <span className="muted">—</span>
-                    )}
-                  </td>
-                  <td>
-                    {cycle.status === 'closed' ? (
-                      <span className={`badge ${cycle.meets_target ? 'ok' : 'fail'}`}>
-                        {cycle.meets_target ? '达标 ≥10%' : '未达标'}
+                  ) : (
+                    <span className="muted">— 持仓中</span>
+                  )}
+                </td>
+                <td className="num">
+                  {cycle.status === 'closed' && cycle.profit != null ? (
+                    <>
+                      <span className={cycle.profit >= 0 ? 'profit' : 'loss'}>
+                        {cycle.profit >= 0 ? '+' : ''}
+                        {fmtUsd(cycle.profit)} U
                       </span>
-                    ) : (
-                      <>
-                        <span className="badge pending">持仓中</span>
-                        <div className="cell-sub">目标卖价 {fmtPrice(cycle.target_sell_price_maker)}</div>
-                      </>
-                    )}
-                  </td>
-                  <td>{cycle.status === 'closed' ? fmtDuration(cycle.cycle_duration_seconds) : <span className="muted">—</span>}</td>
-                  <td className="actions-col">
-                    <div className="row-actions">
-                      {cycle.status === 'holding' ? (
-                        <button type="button" className="btn primary sm" onClick={() => onSell(cycle)}>
-                          记录卖出
-                        </button>
-                      ) : null}
-                      <button type="button" className="btn ghost sm" onClick={() => onEdit(cycle)}>
-                        编辑
+                      <div className="cell-sub">{fmtPct(cycle.profit_rate)}</div>
+                    </>
+                  ) : (
+                    <span className="muted">—</span>
+                  )}
+                </td>
+                <td className="actions-col">
+                  <div className="row-actions">
+                    {cycle.status === 'holding' ? (
+                      <button type="button" className="btn primary sm" onClick={() => onSell(cycle)}>
+                        记录卖出
                       </button>
-                      <button type="button" className="btn danger sm" onClick={() => onDelete(cycle)}>
-                        删除
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
+                    ) : null}
+                    <button type="button" className="btn ghost sm" onClick={() => onEdit(cycle)}>
+                      编辑
+                    </button>
+                    <button type="button" className="btn danger sm" onClick={() => onDelete(cycle)}>
+                      删除
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

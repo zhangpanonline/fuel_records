@@ -83,3 +83,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.15');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20016, '2.0.16', '/api/v1/app/apk', '全新九格图标；持仓文字改用 ETH 蓝；表格更紧凑'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.16');
+
+-- v2.0.17：ETH 表格细节——持仓单位 U 同步 ETH 蓝；交易时间两行展示并改名；交易记录移除手续费、循环周期、10% 校验列。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20017, '2.0.17', '/api/v1/app/apk', '持仓单位同色；交易时间分两行；精简交易记录列'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.17');

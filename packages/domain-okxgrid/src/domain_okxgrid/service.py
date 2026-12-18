@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from domain_okxgrid.calc import CycleMetrics, compute_metrics, dec, ensure_utc
 from domain_okxgrid.constants import (
     GRID_POINTS,
+    GRID_POINT_SET,
     INITIAL_INVEST_AMOUNT,
     grid_config_dict,
 )

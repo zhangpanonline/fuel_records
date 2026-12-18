@@ -20,6 +20,7 @@ async def _clean() -> None:
     engine = get_engine("test")
     async with engine.begin() as connection:
         await connection.execute(text("delete from okx_grid_cycles"))
+        await connection.execute(text("delete from okx_grid_point_states"))
 
 
 @pytest.fixture(scope="module")

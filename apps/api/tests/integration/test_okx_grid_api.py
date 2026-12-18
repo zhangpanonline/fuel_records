@@ -1,7 +1,7 @@
 """网格套利域端到端测试：鉴权、网格/统计、交易循环 CRUD、10% 校验与用户隔离。"""
 
-import asyncio
 import uuid
+from collections.abc import Iterator
 from decimal import Decimal
 
 import pytest
@@ -23,8 +23,10 @@ async def _clean() -> None:
 
 
 @pytest.fixture(scope="module")
-def client() -> TestClient:
-    return TestClient(app, raise_server_exceptions=False)
+def client() -> Iterator[TestClient]:
+    # 上下文管理器让整个模块的所有请求共用同一个事件循环/引擎桶，避免每次请求各建连接池耗尽 PG max_connections
+    with TestClient(app, raise_server_exceptions=False) as test_client:
+        yield test_client
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -41,10 +43,11 @@ def register_test_user(client: TestClient) -> None:
 
 
 @pytest.fixture(autouse=True)
-def clean_tables() -> None:
-    asyncio.run(_clean())
+def clean_tables(client: TestClient) -> Iterator[None]:
+    assert client.portal is not None
+    client.portal.call(_clean)
     yield
-    asyncio.run(_clean())
+    client.portal.call(_clean)
 
 
 def _data(response):
@@ -77,7 +80,8 @@ def _create_buy(
 
 
 def test_requires_auth(client: TestClient) -> None:
-    response = client.get("/api/v1/okx-grid/grid", headers=HEADERS)
+    # 不带 Authorization 头（HEADERS 已被 register fixture 注入 token），验证鉴权兜底
+    response = client.get("/api/v1/okx-grid/grid", headers={"X-Database": "test"})
     assert response.status_code == 401
     assert "detail" in response.json() and "code" not in response.json()
 

@@ -168,7 +168,6 @@ export default function GridBoard({
                     <td className="num">
                       {holding ? fmtAmount(point.next_invest_amount) : fmtUsd(point.next_invest_amount)}
                       <span className="muted"> U</span>
-                      <div className="cell-sub">{holding ? '持仓金额' : '下次投入'}</div>
                     </td>
                     <td>
                       {lastTradeTime ? (

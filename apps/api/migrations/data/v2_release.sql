@@ -103,3 +103,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.19');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20020, '2.0.20', '/api/v1/app/apk', '持仓状态由表格行边框区分，挂单点文字恢复默认色'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.20');
+
+-- v2.0.21：投入金额列移除单元格下方「持仓金额/下次投入」说明文字。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20021, '2.0.21', '/api/v1/app/apk', '投入金额列移除次级说明文字'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.21');

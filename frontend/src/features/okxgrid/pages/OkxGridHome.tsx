@@ -186,6 +186,7 @@ export default function OkxGridHome() {
 
           {!loading && !errorMessage && config ? (
             <GridBoard
+              config={config}
               points={points}
               cycles={cycles}
               onManage={() => setModal({ kind: 'manage' })}

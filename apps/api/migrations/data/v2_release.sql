@@ -148,3 +148,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.28');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20029, '2.0.29', '/api/v1/app/apk', '交易记录表列间距平分多余空白'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.29');
+
+-- v2.0.30：挂单点列改为两行展示，上行为挂单价位，下行为卖出价位。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20030, '2.0.30', '/api/v1/app/apk', '挂单点列两行展示：挂单价位与卖出价位'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.30');

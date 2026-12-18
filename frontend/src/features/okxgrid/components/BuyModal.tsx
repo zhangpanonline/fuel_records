@@ -3,7 +3,7 @@ import Modal from './Modal'
 import { getErrorMessage } from '../api'
 import type { CyclePayload, FeeType, GridConfig, GridPointState } from '../types'
 import { gridSellPrice, previewBuy } from '../calc'
-import { fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
+import { fmtInteger, fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
 
 interface BuyModalProps {
   config: GridConfig
@@ -156,7 +156,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
           </div>
           <div className="preview-row">
             <span>净 10% 卖出价（固定）</span>
-            <b>{fmtUsd(sellTarget)} U</b>
+            <b>{fmtInteger(sellTarget)} U</b>
           </div>
           <div className="preview-row">
             <span>买入手续费（{buyFeeType === 'maker' ? '挂单 0.08%' : '吃单 0.10%'}）</span>

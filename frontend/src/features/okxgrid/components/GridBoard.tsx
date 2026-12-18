@@ -159,7 +159,7 @@ export default function GridBoard({
                       <span className="unit"> U</span>
                     </span>
                     <span className="price-sell">
-                      {fmtUsd(gridSellPrice(point.price))}
+                      {fmtInteger(gridSellPrice(point.price))}
                       <span className="unit"> U</span>
                     </span>
                   </div>

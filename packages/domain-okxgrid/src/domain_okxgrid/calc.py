@@ -16,9 +16,8 @@ from decimal import Decimal
 from domain_okxgrid.constants import FEE_RATES, TAKE_PROFIT_RATE
 
 ONE = Decimal("1")
-# 达标判定容差：目标价由除法算出，固定卖出价表按 2 位小数四舍五入写死，
-# 个别点（如 1500U → 1652.97U）按吃单费率实算可能差 3~4e-6 的收益率，仍应视为达标。
-TARGET_EPS = Decimal("1e-5")
+# 用于“达标”判定的极小容差：目标价由除法算出，Decimal 有限精度可能差 1e-27 量级
+TARGET_EPS = Decimal("1e-9")
 
 
 def ensure_utc(value: datetime) -> datetime:

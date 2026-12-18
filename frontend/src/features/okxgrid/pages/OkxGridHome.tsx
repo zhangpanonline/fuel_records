@@ -17,7 +17,7 @@ import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
 import ManageModal from '../components/ManageModal'
 import Modal from '../components/Modal'
-import { fmtPrice, fmtUsd } from '../format'
+import { fmtInteger, fmtUsd } from '../format'
 import { gridSellPrice } from '../calc'
 import '../okx-grid.css'
 
@@ -111,7 +111,7 @@ export default function OkxGridHome() {
         if (price >= target) {
           list.push({
             key: `sell:${point.price}:${holding.id}`,
-            message: `${point.price} U 网格点的限价卖出委托可能已触发：当前 ETH ${fmtUsd(price)} U 已达到目标卖价 ${fmtPrice(target)} U，请前往 OKX 查看成交并记录卖出。`,
+            message: `${point.price} U 网格点的限价卖出委托可能已触发：当前 ETH ${fmtUsd(price)} U 已达到目标卖价 ${fmtInteger(target)} U，请前往 OKX 查看成交并记录卖出。`,
           })
         }
       } else if (price <= point.price) {

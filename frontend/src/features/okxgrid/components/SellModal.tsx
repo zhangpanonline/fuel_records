@@ -5,6 +5,7 @@ import type { Cycle, FeeType, GridConfig, SellPayload } from '../types'
 import { ceil2, gridSellPrice, previewSell, targetSellPrice } from '../calc'
 import {
   fmtDateTime,
+  fmtInteger,
   fmtPct,
   fmtPrice,
   fmtUsd,
@@ -96,7 +97,7 @@ export default function SellModal({ config, cycle, onClose, onSubmit }: SellModa
           </div>
           <div>
             <span>净 10% 卖出价（固定）</span>
-            <b>{fmtUsd(sellPrice)} U</b>
+            <b>{fmtInteger(sellPrice)} U</b>
           </div>
         </div>
 

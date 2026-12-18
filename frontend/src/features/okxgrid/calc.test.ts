@@ -14,12 +14,15 @@ const config: GridConfig = {
 }
 
 describe('calc', () => {
-  it('固定净 10% 卖出价表覆盖全部 37 个网格点', () => {
+  it('固定净 10% 卖出价表覆盖全部 37 个网格点且为个位向上取整', () => {
     expect(Object.keys(GRID_SELL_PRICES)).toHaveLength(37)
-    expect(gridSellPrice(1200)).toBe(1322.38)
-    expect(gridSellPrice(1500)).toBe(1652.97)
-    expect(gridSellPrice(1700)).toBe(1873.37)
-    expect(gridSellPrice(3000)).toBe(3305.95)
+    expect(gridSellPrice(1200)).toBe(1323)
+    expect(gridSellPrice(1500)).toBe(1653)
+    expect(gridSellPrice(1700)).toBe(1874)
+    expect(gridSellPrice(3000)).toBe(3306)
+    for (const price of Object.keys(GRID_SELL_PRICES).map(Number)) {
+      expect(Number.isInteger(gridSellPrice(price))).toBe(true)
+    }
   })
 
   it('目标卖出价公式与后端一致', () => {
@@ -39,8 +42,8 @@ describe('calc', () => {
     }
   })
 
-  it('固定价格表卖出价（四舍五入到分）视为达标', () => {
-    const preview = previewSell(config, 100, 1500, 'maker', 1652.97, 'taker')
+  it('固定价格表卖出价（个位向上取整）视为达标', () => {
+    const preview = previewSell(config, 100, 1500, 'maker', 1653, 'taker')
     expect(preview.meetsTarget).toBe(true)
   })
 

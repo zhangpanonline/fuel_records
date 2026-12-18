@@ -76,7 +76,7 @@ def test_sell_at_fixed_table_price_is_meeting_target() -> None:
         buy_fill_price=Decimal("1500"),
         buy_fee_type="maker",
         buy_time=BUY_TIME,
-        sell_fill_price=Decimal("1652.97"),
+        sell_fill_price=Decimal("1653"),
         sell_fee_type="taker",
         sell_time=SELL_TIME,
     )

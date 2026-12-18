@@ -283,6 +283,12 @@
   font-size: 13px;
   line-height: 1.45;
 }
+.okx-grid .grid-row > .cell:first-child {
+  padding-left: 10px;
+}
+.okx-grid .grid-row > .cell:last-child {
+  padding-right: 10px;
+}
 .okx-grid .grid-row .cell.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -738,6 +744,16 @@
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.okx-grid .records-table th:first-child,
+.okx-grid .records-table td:first-child {
+  padding-left: 8px;
+}
+
+.okx-grid .records-table th:last-child,
+.okx-grid .records-table td:last-child {
+  padding-right: 8px;
 }
 
 /* ── 委托触发提醒弹窗 ───────────────────── */

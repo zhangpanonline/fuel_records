@@ -133,3 +133,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.25');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20026, '2.0.26', '/api/v1/app/apk', '精简列名与收益显示、均分列间距；右上角统一管理新增与修改'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.26');
+
+-- v2.0.27：主表与交易记录表每行左右增加内边距，与卡片边框留出间距。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20027, '2.0.27', '/api/v1/app/apk', '表格每行左右留出边距'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.27');

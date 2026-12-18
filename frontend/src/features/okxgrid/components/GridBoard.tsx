@@ -1,12 +1,11 @@
 import { Fragment, useMemo, useState } from 'react'
-import type { Cycle, GridConfig, GridPointState } from '../types'
-import { ceil2, targetSellPrice } from '../calc'
+import type { Cycle, GridPointState } from '../types'
+import { gridSellPrice } from '../calc'
 import { fmtAmount, fmtDate, fmtInteger, fmtTime, fmtUsd } from '../format'
 import { compareValues, toggleSort, type SortState } from '../sort'
 import RecordsTable from './RecordsTable'
 
 interface GridBoardProps {
-  config: GridConfig
   points: GridPointState[]
   cycles: Cycle[]
   onManage: () => void
@@ -56,16 +55,7 @@ function sortValue(row: GridRow, key: GridSortKey): number | null {
   }
 }
 
-/** 该挂单点的目标卖出价位：持仓按实际买入成交价，空仓按网格挂单价（均按挂单买卖 10% 目标）。 */
-function sellTargetPrice(point: GridPointState, config: GridConfig): number {
-  if (point.holding_cycle) {
-    return ceil2(point.holding_cycle.target_sell_price_maker)
-  }
-  return ceil2(targetSellPrice(config, point.price, 'maker', 'maker'))
-}
-
 export default function GridBoard({
-  config,
   points,
   cycles,
   onManage,
@@ -169,7 +159,7 @@ export default function GridBoard({
                       <span className="unit"> U</span>
                     </span>
                     <span className="price-sell">
-                      {fmtUsd(sellTargetPrice(point, config))}
+                      {fmtUsd(gridSellPrice(point.price))}
                       <span className="unit"> U</span>
                     </span>
                   </div>

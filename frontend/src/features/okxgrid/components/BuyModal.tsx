@@ -2,8 +2,8 @@ import { useMemo, useState, type FormEvent } from 'react'
 import Modal from './Modal'
 import { getErrorMessage } from '../api'
 import type { CyclePayload, FeeType, GridConfig, GridPointState } from '../types'
-import { previewBuy, targetSellPrice } from '../calc'
-import { fmtPrice, fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
+import { gridSellPrice, previewBuy } from '../calc'
+import { fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
 
 interface BuyModalProps {
   config: GridConfig
@@ -20,7 +20,6 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
   const [gridPrice, setGridPrice] = useState(initialPoint.price)
   const [investAmount, setInvestAmount] = useState(inputNumber(initialPoint.next_invest_amount))
   const [buyTime, setBuyTime] = useState(toLocalInputValue(new Date()))
-  const [buyFillPrice, setBuyFillPrice] = useState(inputNumber(initialPoint.price, 4))
   const [buyFeeType, setBuyFeeType] = useState<FeeType>('maker')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -30,17 +29,15 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
   const conflict = point.status === 'holding'
 
   const invest = Number(investAmount)
-  const fillPrice = Number(buyFillPrice)
-  const preview = invest > 0 && fillPrice > 0 ? previewBuy(config, invest, fillPrice, buyFeeType) : null
-  const makerTarget = fillPrice > 0 ? targetSellPrice(config, fillPrice, buyFeeType, 'maker') : null
-  const takerTarget = fillPrice > 0 ? targetSellPrice(config, fillPrice, buyFeeType, 'taker') : null
+  const fillPrice = gridPrice
+  const sellTarget = gridSellPrice(gridPrice)
+  const preview = invest > 0 ? previewBuy(config, invest, fillPrice, buyFeeType) : null
 
   function handleGridChange(nextPrice: number) {
     setGridPrice(nextPrice)
     const nextPoint = sortedPoints.find((p) => p.price === nextPrice)
     if (nextPoint) {
       setInvestAmount(inputNumber(nextPoint.next_invest_amount))
-      setBuyFillPrice(inputNumber(nextPrice, 4))
     }
   }
 
@@ -53,10 +50,6 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
     }
     if (!(invest > 0)) {
       setError('投入金额必须大于 0')
-      return
-    }
-    if (!(fillPrice > 0)) {
-      setError('买入成交价必须大于 0')
       return
     }
     if (!buyTime) {
@@ -125,15 +118,8 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
           </label>
 
           <label className="field">
-            <span>实际买入成交价（USDT）</span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={buyFillPrice}
-              onChange={(e) => setBuyFillPrice(e.target.value)}
-              inputMode="decimal"
-            />
+            <span>买入成交价（USDT · 固定）</span>
+            <input type="number" value={gridPrice} disabled readOnly />
           </label>
 
           <label className="field">
@@ -163,26 +149,24 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
         ) : null}
 
         <div className="preview">
-          <div className="preview-title">手续费与 10% 净盈利目标价测算</div>
+          <div className="preview-title">固定价格与手续费测算</div>
+          <div className="preview-row">
+            <span>买入成交价（固定）</span>
+            <b>{fmtUsd(gridPrice)} U</b>
+          </div>
+          <div className="preview-row">
+            <span>净 10% 卖出价（固定）</span>
+            <b>{fmtUsd(sellTarget)} U</b>
+          </div>
           <div className="preview-row">
             <span>买入手续费（{buyFeeType === 'maker' ? '挂单 0.08%' : '吃单 0.10%'}）</span>
-            <b>{fmtUsd(preview?.buyFee)} U</b>
+            <b>{fmtUsd(preview?.buyFee, 4)} U</b>
           </div>
           <div className="preview-row">
             <span>实际买到数量</span>
             <b>{preview ? preview.buyQty.toFixed(6) : '—'} ETH</b>
           </div>
-          <div className="preview-row">
-            <span>目标卖出价 · 挂单卖出（净赚 10%）</span>
-            <b>{makerTarget ? fmtPrice(makerTarget) : '—'} U</b>
-          </div>
-          <div className="preview-row">
-            <span>目标卖出价 · 吃单卖出（净赚 10%）</span>
-            <b>{takerTarget ? fmtPrice(takerTarget) : '—'} U</b>
-          </div>
-          <p className="preview-note">
-            公式：净盈利 10% 卖出价 = 买入成交价 × 1.10 ÷ [(1 − 买费率) × (1 − 卖费率)]
-          </p>
+          <p className="preview-note">买入价与卖出价均按内置固定价格表执行，无需手动填写。</p>
         </div>
 
         {error ? <p className="alert error">{error}</p> : null}

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import Modal from './Modal'
 import { getErrorMessage } from '../api'
 import type { Cycle, FeeType, GridConfig, SellPayload } from '../types'
-import { ceil2, previewSell, targetSellPrice } from '../calc'
+import { ceil2, gridSellPrice, previewSell, targetSellPrice } from '../calc'
 import {
   fmtDateTime,
   fmtPct,
@@ -22,13 +22,10 @@ interface SellModalProps {
 export default function SellModal({ config, cycle, onClose, onSubmit }: SellModalProps) {
   const [sellFeeType, setSellFeeType] = useState<FeeType>('maker')
   const [sellTime, setSellTime] = useState(toLocalInputValue(new Date()))
-  const [sellFillPrice, setSellFillPrice] = useState(() =>
-    String(ceil2(targetSellPrice(config, cycle.buy_fill_price, cycle.buy_fee_type, 'maker'))),
-  )
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const sellPrice = Number(sellFillPrice)
+  const sellPrice = gridSellPrice(cycle.grid_price)
   const target = targetSellPrice(config, cycle.buy_fill_price, cycle.buy_fee_type, sellFeeType)
   const preview =
     sellPrice > 0
@@ -43,24 +40,9 @@ export default function SellModal({ config, cycle, onClose, onSubmit }: SellModa
       : null
   const meetsTarget = preview?.meetsTarget ?? false
 
-  function handleFeeTypeChange(next: FeeType) {
-    setSellFeeType(next)
-    setSellFillPrice(
-      String(ceil2(targetSellPrice(config, cycle.buy_fill_price, cycle.buy_fee_type, next))),
-    )
-  }
-
-  function fillTargetPrice() {
-    setSellFillPrice(String(ceil2(target)))
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
-    if (!(sellPrice > 0)) {
-      setError('卖出成交价必须大于 0')
-      return
-    }
     if (!sellTime) {
       setError('请选择卖出时间')
       return
@@ -113,17 +95,15 @@ export default function SellModal({ config, cycle, onClose, onSubmit }: SellModa
             </b>
           </div>
           <div>
-            <span>10% 目标卖价</span>
-            <b title="按当前选择的手续费类型计算，净盈利恰好 10%">
-              {fmtPrice(target)} U
-            </b>
+            <span>净 10% 卖出价（固定）</span>
+            <b>{fmtUsd(sellPrice)} U</b>
           </div>
         </div>
 
         <div className="form-grid">
           <label className="field">
             <span>卖出手续费类型</span>
-            <select value={sellFeeType} onChange={(e) => handleFeeTypeChange(e.target.value as FeeType)}>
+            <select value={sellFeeType} onChange={(e) => setSellFeeType(e.target.value as FeeType)}>
               <option value="maker">挂单 Maker（0.08%）</option>
               <option value="taker">吃单 Taker（0.10%）</option>
             </select>
@@ -135,20 +115,8 @@ export default function SellModal({ config, cycle, onClose, onSubmit }: SellModa
           </label>
 
           <label className="field field-full">
-            <span className="field-label-row">
-              <span>实际卖出成交价（USDT）</span>
-              <button type="button" className="link-btn" onClick={fillTargetPrice}>
-                填入 10% 目标价（{fmtPrice(ceil2(target))} U）
-              </button>
-            </span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={sellFillPrice}
-              onChange={(e) => setSellFillPrice(e.target.value)}
-              inputMode="decimal"
-            />
+            <span>卖出成交价（USDT · 固定）</span>
+            <input type="number" value={sellPrice} disabled readOnly />
           </label>
         </div>
 

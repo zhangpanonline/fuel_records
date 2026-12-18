@@ -18,6 +18,7 @@ import EditModal from '../components/EditModal'
 import ManageModal from '../components/ManageModal'
 import Modal from '../components/Modal'
 import { fmtPrice, fmtUsd } from '../format'
+import { gridSellPrice } from '../calc'
 import '../okx-grid.css'
 
 type ModalState =
@@ -106,7 +107,7 @@ export default function OkxGridHome() {
       if (!point.is_active) continue
       const holding = point.holding_cycle
       if (holding) {
-        const target = holding.target_sell_price_maker
+        const target = gridSellPrice(point.price)
         if (price >= target) {
           list.push({
             key: `sell:${point.price}:${holding.id}`,
@@ -186,7 +187,6 @@ export default function OkxGridHome() {
 
           {!loading && !errorMessage && config ? (
             <GridBoard
-              config={config}
               points={points}
               cycles={cycles}
               onManage={() => setModal({ kind: 'manage' })}

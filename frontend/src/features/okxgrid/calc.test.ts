@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ceil2, previewSell, targetSellPrice } from './calc'
+import { ceil2, GRID_SELL_PRICES, gridSellPrice, previewSell, targetSellPrice } from './calc'
 import type { GridConfig } from './types'
 
 const config: GridConfig = {
@@ -14,6 +14,14 @@ const config: GridConfig = {
 }
 
 describe('calc', () => {
+  it('固定净 10% 卖出价表覆盖全部 37 个网格点', () => {
+    expect(Object.keys(GRID_SELL_PRICES)).toHaveLength(37)
+    expect(gridSellPrice(1200)).toBe(1322.38)
+    expect(gridSellPrice(1500)).toBe(1652.97)
+    expect(gridSellPrice(1700)).toBe(1873.37)
+    expect(gridSellPrice(3000)).toBe(3305.95)
+  })
+
   it('目标卖出价公式与后端一致', () => {
     const target = targetSellPrice(config, 1500, 'maker', 'maker')
     expect(target).toBeCloseTo((1500 * 1.1) / (0.9992 * 0.9992), 6)

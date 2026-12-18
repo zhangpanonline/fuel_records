@@ -153,3 +153,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.29');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20030, '2.0.30', '/api/v1/app/apk', '挂单点列两行展示：挂单价位与卖出价位'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.30');
+
+-- v2.0.31：硬编码净 10% 卖出价表，买卖记录价格固定为表格值，无需手输。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20031, '2.0.31', '/api/v1/app/apk', '固定净 10% 卖出价表：买卖价自动取固定值无需手输'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.31');

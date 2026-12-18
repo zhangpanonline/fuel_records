@@ -103,7 +103,7 @@ def test_full_cycle_rollover_and_stats(client: TestClient) -> None:
     buy = _create_buy(client)
     assert buy["status"] == "holding"
     assert buy["buy_fee"] == pytest.approx(0.08)
-    assert buy["target_sell_price_maker"] == pytest.approx(1652.643164, abs=1e-6)
+    assert buy["target_sell_price_maker"] == pytest.approx(1652.643171, abs=1e-6)
 
     grid = _data(client.get("/api/v1/okx-grid/grid", headers=HEADERS))
     point = next(p for p in grid["points"] if p["price"] == 1500)

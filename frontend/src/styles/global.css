@@ -40,11 +40,10 @@ button {
   cursor: pointer;
 }
 
-/* 通用页面容器 */
+/* 通用页面容器：顶栏是 sticky 正常流（自身已处理安全区），页面不再额外预留顶栏高度 */
 .page {
   min-height: 100vh;
-  padding: calc(var(--header-h) + env(safe-area-inset-top, 0px)) var(--space-4)
-    calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
 /* 通用卡片 */

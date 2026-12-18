@@ -43,3 +43,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.7');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20008, '2.0.8', '/api/v1/app/apk', '新增网格套利手动交易记录入口（九宫格）'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.8');
+
+-- v2.0.9：修复页面顶部额外预留顶栏高度导致的空白（顶栏为 sticky 正常流，不应再叠加 padding-top）。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20009, '2.0.9', '/api/v1/app/apk', '修复页面顶部空白：顶栏紧贴屏幕顶部，不再需要上滑'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.9');

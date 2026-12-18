@@ -10,7 +10,6 @@ interface GridBoardProps {
   onBuy: (point: GridPointState) => void
   onSell: (cycle: Cycle) => void
   onEdit: (cycle: Cycle) => void
-  onDelete: (cycle: Cycle) => void
   onToggleActive: (point: GridPointState) => void
 }
 
@@ -63,7 +62,6 @@ export default function GridBoard({
   onBuy,
   onSell,
   onEdit,
-  onDelete,
   onToggleActive,
 }: GridBoardProps) {
   const [sort, setSort] = useState<SortState<GridSortKey>>({ key: 'price', dir: 'desc' })
@@ -186,23 +184,16 @@ export default function GridBoard({
                   {expanded ? (
                     <tr className="point-expand-row">
                       <td colSpan={6}>
-                        {holding ? null : (
-                          <div className="point-actions">
-                            <button
-                              type="button"
-                              className="btn primary sm"
-                              onClick={() => onBuy(point)}
-                            >
-                              记录买入
-                            </button>
-                          </div>
-                        )}
-                        <RecordsTable
-                          cycles={pointCycles}
-                          onEdit={onEdit}
-                          onSell={onSell}
-                          onDelete={onDelete}
-                        />
+                        <div className="point-actions">
+                          <button
+                            type="button"
+                            className="btn primary sm"
+                            onClick={() => (holding ? onSell(holding) : onBuy(point))}
+                          >
+                            {holding ? '记录卖出' : '记录买入'}
+                          </button>
+                        </div>
+                        <RecordsTable cycles={pointCycles} onEdit={onEdit} />
                       </td>
                     </tr>
                   ) : null}

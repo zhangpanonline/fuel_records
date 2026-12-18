@@ -6,8 +6,6 @@ import { compareValues, toggleSort, type SortState } from '../sort'
 interface RecordsTableProps {
   cycles: Cycle[]
   onEdit: (cycle: Cycle) => void
-  onSell: (cycle: Cycle) => void
-  onDelete: (cycle: Cycle) => void
 }
 
 type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time'
@@ -26,7 +24,7 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
 }
 
 /** 展开某挂单点后显示的该点交易记录明细（默认保持接口顺序，点表头可切换排序）。 */
-export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: RecordsTableProps) {
+export default function RecordsTable({ cycles, onEdit }: RecordsTableProps) {
   const [sort, setSort] = useState<SortState<RecordSortKey> | null>(null)
 
   const sorted = useMemo(() => {
@@ -62,12 +60,15 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
               <th className="num">{header('投入金额', 'invest_amount')}</th>
               <th>{header('买入时间', 'buy_time')}</th>
               <th>{header('卖出时间', 'sell_time')}</th>
-              <th className="actions-col">操作</th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((cycle) => (
-              <tr key={cycle.id} className={cycle.status === 'holding' ? 'row-holding' : ''}>
+              <tr
+                key={cycle.id}
+                className={`record-row ${cycle.status === 'holding' ? 'row-holding' : ''}`}
+                onClick={() => onEdit(cycle)}
+              >
                 <td>
                   <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
                     {cycle.status === 'holding' ? '持仓中' : '已平仓'}
@@ -92,21 +93,6 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
                   ) : (
                     <span className="muted">—</span>
                   )}
-                </td>
-                <td className="actions-col">
-                  <div className="row-actions">
-                    {cycle.status === 'holding' ? (
-                      <button type="button" className="btn primary sm" onClick={() => onSell(cycle)}>
-                        记录卖出
-                      </button>
-                    ) : null}
-                    <button type="button" className="btn ghost sm" onClick={() => onEdit(cycle)}>
-                      编辑
-                    </button>
-                    <button type="button" className="btn danger sm" onClick={() => onDelete(cycle)}>
-                      删除
-                    </button>
-                  </div>
                 </td>
               </tr>
             ))}

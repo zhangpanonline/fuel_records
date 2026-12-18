@@ -118,3 +118,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.22');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20023, '2.0.23', '/api/v1/app/apk', '表格移除操作列与指示灯表头，操作移入展开明细，整体更紧凑'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.23');
+
+-- v2.0.24：交易记录移除操作列，添加记录统一为展开区单个按钮，点击记录行可编辑/删除；恢复文字字号、仅收紧列间距。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20024, '2.0.24', '/api/v1/app/apk', '交易记录去掉操作列，添加记录统一为单个按钮，恢复字号仅收紧列间距'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.24');

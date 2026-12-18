@@ -74,6 +74,7 @@ export default function OkxGridHome() {
     try {
       await api.deleteCycle(cycle.id)
       await refresh()
+      setModal(null)
     } catch (err) {
       window.alert(getErrorMessage(err, '删除失败'))
     }
@@ -188,7 +189,6 @@ export default function OkxGridHome() {
               onBuy={(point) => setModal({ kind: 'buy', point })}
               onSell={(cycle) => setModal({ kind: 'sell', cycle })}
               onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
-              onDelete={(cycle) => void handleDelete(cycle)}
               onToggleActive={(point) => void handleToggleActive(point)}
             />
           ) : null}
@@ -219,6 +219,7 @@ export default function OkxGridHome() {
               points={points}
               onClose={() => setModal(null)}
               onSubmit={(payload) => handleEdit(modal.cycle.id, payload)}
+              onDelete={() => void handleDelete(modal.cycle)}
             />
           ) : null}
 

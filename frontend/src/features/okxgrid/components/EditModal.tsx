@@ -17,9 +17,17 @@ interface EditModalProps {
   points: GridPointState[]
   onClose: () => void
   onSubmit: (payload: CycleUpdatePayload) => Promise<void>
+  onDelete?: () => void
 }
 
-export default function EditModal({ config, cycle, points, onClose, onSubmit }: EditModalProps) {
+export default function EditModal({
+  config,
+  cycle,
+  points,
+  onClose,
+  onSubmit,
+  onDelete,
+}: EditModalProps) {
   const sortedPoints = useMemo(() => [...points].sort((a, b) => b.price - a.price), [points])
 
   const [gridPrice, setGridPrice] = useState(cycle.grid_price)
@@ -228,6 +236,11 @@ export default function EditModal({ config, cycle, points, onClose, onSubmit }: 
         {error ? <p className="alert error">{error}</p> : null}
 
         <div className="modal-actions">
+          {onDelete ? (
+            <button type="button" className="btn danger" onClick={onDelete}>
+              删除记录
+            </button>
+          ) : null}
           <button type="button" className="btn ghost" onClick={onClose}>
             取消
           </button>

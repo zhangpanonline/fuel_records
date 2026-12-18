@@ -89,3 +89,8 @@ export interface SellPayload {
 }
 
 export type CycleUpdatePayload = Partial<CyclePayload>
+
+export interface Ticker {
+  price: number
+  change_pct: number
+}

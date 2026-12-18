@@ -1,4 +1,5 @@
 /** 顶栏 — 全局唯一导航组件。首页显示品牌名，子页显示返回+标题，右侧齿轮进设置页。 */
+import type { ReactNode } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import styles from './AppHeader.module.css'
 
@@ -7,9 +8,11 @@ interface Props {
   isHome?: boolean
   /** 子页标题 */
   title?: string
+  /** 居中插槽（如 ETH 页实时行情） */
+  center?: ReactNode
 }
 
-export default function AppHeader({ isHome = false, title }: Props) {
+export default function AppHeader({ isHome = false, title, center }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
   const onSettings = location.pathname === '/settings'
@@ -38,6 +41,7 @@ export default function AppHeader({ isHome = false, title }: Props) {
           </>
         )}
       </div>
+      {center ? <div className={styles.center}>{center}</div> : null}
       {!onSettings && (
         <button
           className={styles.settings}

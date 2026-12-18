@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Cycle, GridPointState } from '../types'
 import { fmtAmount, fmtDateTime, fmtInteger, fmtPrice, fmtUsd } from '../format'
+import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface GridBoardProps {
   points: GridPointState[]
@@ -9,8 +10,52 @@ interface GridBoardProps {
   onEdit: (cycle: Cycle) => void
 }
 
+type GridSortKey =
+  | 'price'
+  | 'status'
+  | 'cycle_count'
+  | 'next_invest_amount'
+  | 'holding'
+  | 'total_profit'
+
+function sortValue(point: GridPointState, key: GridSortKey): number | null {
+  switch (key) {
+    case 'price':
+      return point.price
+    case 'status':
+      return point.holding_cycle ? 1 : 0
+    case 'cycle_count':
+      return point.cycle_count
+    case 'next_invest_amount':
+      return point.next_invest_amount
+    case 'holding':
+      return point.holding_cycle?.buy_fill_price ?? null
+    case 'total_profit':
+      return point.total_profit
+  }
+}
+
 export default function GridBoard({ points, onBuy, onSell, onEdit }: GridBoardProps) {
-  const sorted = useMemo(() => [...points].sort((a, b) => b.price - a.price), [points])
+  const [sort, setSort] = useState<SortState<GridSortKey>>({ key: 'price', dir: 'desc' })
+
+  const sorted = useMemo(
+    () =>
+      [...points].sort((a, b) =>
+        compareValues(sortValue(a, sort.key), sortValue(b, sort.key), sort.dir),
+      ),
+    [points, sort],
+  )
+
+  function header(label: string, key: GridSortKey) {
+    return (
+      <button type="button" className="th-sort" onClick={() => setSort((s) => toggleSort(s, key))}>
+        {label}
+        {sort.key === key ? (
+          <span className="sort-arrow">{sort.dir === 'desc' ? '▼' : '▲'}</span>
+        ) : null}
+      </button>
+    )
+  }
 
   return (
     <div className="card table-card">
@@ -18,12 +63,12 @@ export default function GridBoard({ points, onBuy, onSell, onEdit }: GridBoardPr
         <table className="data-table grid-table">
           <thead>
             <tr>
-              <th>挂单点</th>
-              <th>状态</th>
-              <th className="num">循环次数</th>
-              <th className="num">投入金额</th>
-              <th>持仓概要（买入 / 目标卖出价）</th>
-              <th className="num">该点累计收益</th>
+              <th>{header('挂单点', 'price')}</th>
+              <th>{header('状态', 'status')}</th>
+              <th className="num">{header('循环次数', 'cycle_count')}</th>
+              <th className="num">{header('投入金额', 'next_invest_amount')}</th>
+              <th>{header('持仓概要（买入 / 目标卖出价）', 'holding')}</th>
+              <th className="num">{header('该点累计收益', 'total_profit')}</th>
               <th className="actions-col">操作</th>
             </tr>
           </thead>

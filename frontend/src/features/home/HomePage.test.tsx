@@ -13,7 +13,7 @@ describe('HomePage 九宫格', () => {
     )
     expect(screen.getByText('记账')).toBeInTheDocument()
     expect(screen.getByText('油耗')).toBeInTheDocument()
-    expect(screen.getByText('网格')).toBeInTheDocument()
+    expect(screen.getByText('ETH')).toBeInTheDocument()
   })
 
   it('渲染九个格子', () => {

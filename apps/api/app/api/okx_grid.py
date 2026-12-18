@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+import httpx
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,12 +14,44 @@ from domain_okxgrid.schema import CycleCreate, CycleSell, CycleUpdate
 
 router = APIRouter(prefix="/api/v1", tags=["网格套利"])
 
+_TICKER_TIMEOUT_SECONDS = 3.0
+# 公开行情源：先 Binance 公共行情域名，失败再降级 Gate.io；只在 ETH 页面打开时被每秒调用
+_BINANCE_TICKER_URL = "https://data-api.binance.vision/api/v3/ticker/24hr"
+_GATE_TICKER_URL = "https://api.gateio.ws/api/v4/spot/tickers"
+
 
 def _translate_error(exc: okx_grid_service.OkxGridDomainError) -> BusinessException:
     """把领域异常翻译成 api 层业务异常；保持领域层不依赖 FastAPI。"""
     if isinstance(exc, okx_grid_service.OkxGridNotFound):
         return NotFoundException(str(exc))
     return ConflictException(str(exc))
+
+
+@router.get("/okx-grid/ticker")
+async def api_get_ticker() -> dict[str, object]:
+    """ETH/USDT 最新价与 24h 涨跌幅代理（公开行情；前端在 ETH 页面打开期间每秒轮询）。"""
+    async with httpx.AsyncClient(timeout=_TICKER_TIMEOUT_SECONDS) as client:
+        try:
+            response = await client.get(_BINANCE_TICKER_URL, params={"symbol": "ETHUSDT"})
+            response.raise_for_status()
+            data = response.json()
+            return {
+                "price": float(data["lastPrice"]),
+                "change_pct": float(data["priceChangePercent"]),
+            }
+        except (httpx.HTTPError, KeyError, TypeError, ValueError):
+            pass
+
+        try:
+            response = await client.get(_GATE_TICKER_URL, params={"currency_pair": "ETH_USDT"})
+            response.raise_for_status()
+            data = response.json()[0]
+            return {
+                "price": float(data["last"]),
+                "change_pct": float(data["change_percentage"]),
+            }
+        except (httpx.HTTPError, IndexError, KeyError, TypeError, ValueError) as exc:
+            raise BusinessException("行情获取失败", original_exception=exc) from exc
 
 
 @router.get("/okx-grid/grid")

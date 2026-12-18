@@ -48,3 +48,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.8');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20009, '2.0.9', '/api/v1/app/apk', '修复页面顶部空白：顶栏紧贴屏幕顶部，不再需要上滑'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.9');
+
+-- v2.0.10：ETH 页体验优化——九宫格改名 ETH 与以太坊图标、统计卡片精简为 2×2、顶栏居中实时行情、表头点击排序。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20010, '2.0.10', '/api/v1/app/apk', '九宫格改 ETH 图标、顶部实时行情、统计卡片精简、表头排序'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.10');

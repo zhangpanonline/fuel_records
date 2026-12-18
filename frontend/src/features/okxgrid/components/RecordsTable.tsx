@@ -1,5 +1,7 @@
+import { useMemo, useState } from 'react'
 import type { Cycle } from '../types'
 import { fmtDateTime, fmtDuration, fmtInteger, fmtPct, fmtPrice, fmtUsd } from '../format'
+import { compareValues, toggleSort, type SortState } from '../sort'
 
 interface RecordsTableProps {
   cycles: Cycle[]
@@ -8,7 +10,62 @@ interface RecordsTableProps {
   onDelete: (cycle: Cycle) => void
 }
 
+type RecordSortKey =
+  | 'grid_price'
+  | 'status'
+  | 'invest_amount'
+  | 'buy_time'
+  | 'sell_time'
+  | 'fee_total'
+  | 'profit'
+  | 'target'
+  | 'duration'
+
+function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
+  switch (key) {
+    case 'grid_price':
+      return cycle.grid_price
+    case 'status':
+      return cycle.status === 'holding' ? 1 : 0
+    case 'invest_amount':
+      return cycle.invest_amount
+    case 'buy_time':
+      return new Date(cycle.buy_time).getTime()
+    case 'sell_time':
+      return cycle.sell_time ? new Date(cycle.sell_time).getTime() : null
+    case 'fee_total':
+      return cycle.buy_fee + (cycle.sell_fee ?? 0)
+    case 'profit':
+      return cycle.profit
+    case 'target':
+      return cycle.meets_target === null ? null : cycle.meets_target ? 1 : 0
+    case 'duration':
+      return cycle.cycle_duration_seconds
+  }
+}
+
 export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: RecordsTableProps) {
+  // 默认保持接口返回顺序（买入时间从新到旧）；点击表头后才切换为按列排序
+  const [sort, setSort] = useState<SortState<RecordSortKey> | null>(null)
+
+  const sorted = useMemo(() => {
+    if (!sort) return cycles
+    return [...cycles].sort((a, b) =>
+      compareValues(sortValue(a, sort.key), sortValue(b, sort.key), sort.dir),
+    )
+  }, [cycles, sort])
+
+  function header(label: string, key: RecordSortKey) {
+    return (
+      <button type="button" className="th-sort" onClick={() => setSort((s) => toggleSort(s, key))}>
+        {label}
+        {sort?.key === key ? (
+          <span className="sort-arrow">{sort.dir === 'desc' ? '▼' : '▲'}</span>
+        ) : null}
+      </button>
+    )
+  }
+
   if (cycles.length === 0) {
     return (
       <div className="card empty-card">
@@ -26,20 +83,20 @@ export default function RecordsTable({ cycles, onEdit, onSell, onDelete }: Recor
         <table className="data-table records-table">
           <thead>
             <tr>
-              <th>网格点</th>
-              <th>状态</th>
-              <th className="num">投入金额</th>
-              <th>买入（时间 / 成交价）</th>
-              <th>卖出（时间 / 成交价）</th>
-              <th className="num">手续费合计</th>
-              <th className="num">净收益</th>
-              <th>10% 校验</th>
-              <th>循环周期</th>
+              <th>{header('网格点', 'grid_price')}</th>
+              <th>{header('状态', 'status')}</th>
+              <th className="num">{header('投入金额', 'invest_amount')}</th>
+              <th>{header('买入（时间 / 成交价）', 'buy_time')}</th>
+              <th>{header('卖出（时间 / 成交价）', 'sell_time')}</th>
+              <th className="num">{header('手续费合计', 'fee_total')}</th>
+              <th className="num">{header('净收益', 'profit')}</th>
+              <th>{header('10% 校验', 'target')}</th>
+              <th>{header('循环周期', 'duration')}</th>
               <th className="actions-col">操作</th>
             </tr>
           </thead>
           <tbody>
-            {cycles.map((cycle) => {
+            {sorted.map((cycle) => {
               const feeTotal = cycle.buy_fee + (cycle.sell_fee ?? 0)
               return (
                 <tr key={cycle.id} className={cycle.status === 'holding' ? 'row-holding' : ''}>

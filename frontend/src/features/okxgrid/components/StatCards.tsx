@@ -18,17 +18,6 @@ export default function StatCards({ stats }: { stats: Stats }) {
       </div>
 
       <div className="stat-card">
-        <span className="stat-label">总交易次数</span>
-        <strong className="stat-value">
-          {stats.total_trade_count}
-          <small> 笔</small>
-        </strong>
-        <span className="stat-sub">
-          买入 {stats.total_buy_count} 笔 · 卖出 {stats.total_sell_count} 笔
-        </span>
-      </div>
-
-      <div className="stat-card">
         <span className="stat-label">总循环次数</span>
         <strong className="stat-value">
           {stats.total_cycle_count}

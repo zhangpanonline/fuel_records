@@ -8,6 +8,7 @@ import type {
   GridResponse,
   SellPayload,
   Stats,
+  Ticker,
 } from './types'
 
 function client() {
@@ -38,6 +39,7 @@ export function getErrorMessage(err: unknown, fallback = '操作失败'): string
 }
 
 export const api = {
+  ticker: async () => (await client().get<Ticker>('/okx-grid/ticker')).data,
   grid: async () => (await client().get<GridResponse>('/okx-grid/grid')).data,
   stats: async () => (await client().get<Stats>('/okx-grid/stats')).data,
   cycles: async () => (await client().get<Cycle[]>('/okx-grid/cycles')).data,

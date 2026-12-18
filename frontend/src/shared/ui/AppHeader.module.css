@@ -18,6 +18,25 @@
   min-width: 0;
 }
 
+/* 居中插槽：绝对定位在顶栏可用高度（不含安全区）正中间，不挤压左右按钮 */
+.center {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-h) / 2);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 52vw;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
 .brand {
   font-size: 17px;
   font-weight: 600;

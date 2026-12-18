@@ -69,7 +69,7 @@
 /* ── 统计卡片 ─────────────────────────── */
 .okx-grid .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -614,3 +614,27 @@
 
 }
 
+
+/* ── 表头排序 ───────────────────────────── */
+.okx-grid .th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.okx-grid .th-sort:hover {
+  color: var(--ink);
+}
+
+.okx-grid .sort-arrow {
+  font-size: 9px;
+  color: var(--accent);
+}

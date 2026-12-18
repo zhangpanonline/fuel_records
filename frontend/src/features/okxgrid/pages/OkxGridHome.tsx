@@ -1,4 +1,4 @@
-/** 网格套利首页 — 手动交易记录（挂单点看板 / 交易记录 / 买卖编辑弹窗）。 */
+/** ETH 网格套利首页 — 手动交易记录（挂单点看板 / 交易记录 / 买卖编辑弹窗）。 */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import AppHeader from '@/shared/ui/AppHeader'
@@ -16,7 +16,7 @@ import RecordsTable from '../components/RecordsTable'
 import BuyModal from '../components/BuyModal'
 import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
-import { fmtPct } from '../format'
+import { fmtUsd } from '../format'
 import '../okx-grid.css'
 
 type ModalState =
@@ -35,6 +35,14 @@ export default function OkxGridHome() {
   const gridQuery = useQuery({ queryKey: ['okxgrid', 'grid'], queryFn: api.grid })
   const statsQuery = useQuery({ queryKey: ['okxgrid', 'stats'], queryFn: api.stats })
   const cyclesQuery = useQuery({ queryKey: ['okxgrid', 'cycles'], queryFn: api.cycles })
+  // 行情每秒轮询：组件卸载（离开本页）时 TanStack Query 自动停止定时器
+  const tickerQuery = useQuery({
+    queryKey: ['okxgrid', 'ticker'],
+    queryFn: api.ticker,
+    refetchInterval: 1000,
+    staleTime: 0,
+    retry: 0,
+  })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['okxgrid'] })
 
@@ -72,39 +80,30 @@ export default function OkxGridHome() {
   const config = gridQuery.data?.config
   const points = gridQuery.data?.points ?? []
   const cycles = cyclesQuery.data ?? []
+  const ticker = tickerQuery.data
   const loading = gridQuery.isLoading || statsQuery.isLoading || cyclesQuery.isLoading
   const errorMessage =
     (gridQuery.error as Error | null) ??
     (statsQuery.error as Error | null) ??
     (cyclesQuery.error as Error | null)
 
+  const tickerCenter = ticker ? (
+    <span>
+      ETH {fmtUsd(ticker.price)}{' '}
+      <span style={{ color: ticker.change_pct >= 0 ? 'var(--success)' : 'var(--danger)' }}>
+        {ticker.change_pct >= 0 ? '+' : ''}
+        {ticker.change_pct.toFixed(2)}%
+      </span>
+    </span>
+  ) : (
+    <span>ETH —</span>
+  )
+
   return (
     <div className="page">
-      <AppHeader title="网格" />
+      <AppHeader title="ETH" center={tickerCenter} />
       <div className="okx-grid">
         <div className="app">
-          <header className="topbar">
-            <div>
-              <h1>OKX ETH 现货网格 · 手动交易记录</h1>
-              <p className="subtitle">
-                手动在 OKX APP 执行套利，在这里记录全流程数据、自动核算手续费与 10% 净盈利校验
-              </p>
-            </div>
-            {config ? (
-              <div className="chips">
-                <span className="chip">
-                  价格区间 {config.min_price}–{config.max_price} U
-                </span>
-                <span className="chip">步长 {config.step} U</span>
-                <span className="chip">初始投入 {config.initial_invest_amount} U</span>
-                <span className="chip">净盈利 {fmtPct(config.take_profit_rate, 0)} 卖出</span>
-                <span className="chip">
-                  挂单 {fmtPct(config.maker_fee_rate)} / 吃单 {fmtPct(config.taker_fee_rate)}
-                </span>
-              </div>
-            ) : null}
-          </header>
-
           {statsQuery.data ? <StatCards stats={statsQuery.data} /> : null}
 
           {loading ? <div className="card state-box">正在加载数据…</div> : null}
@@ -139,24 +138,15 @@ export default function OkxGridHome() {
                 >
                   交易记录 <span className="tab-count">{cycles.length}</span>
                 </button>
-                <span className="tabs-spacer" />
-                <button type="button" className="btn primary" onClick={() => setModal({ kind: 'buy' })}>
-                  ＋ 记录买入
-                </button>
               </div>
 
               {tab === 'grid' ? (
-                <>
-                  <p className="board-hint">
-                    挂单点按价格从高到低排列；同一网格点同时只允许一笔持仓。卖出后「本金 + 全部盈利」自动滚动为该点下一次投入金额。
-                  </p>
-                  <GridBoard
-                    points={points}
-                    onBuy={(point) => setModal({ kind: 'buy', point })}
-                    onSell={(cycle) => setModal({ kind: 'sell', cycle })}
-                    onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
-                  />
-                </>
+                <GridBoard
+                  points={points}
+                  onBuy={(point) => setModal({ kind: 'buy', point })}
+                  onSell={(cycle) => setModal({ kind: 'sell', cycle })}
+                  onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
+                />
               ) : (
                 <RecordsTable
                   cycles={cycles}

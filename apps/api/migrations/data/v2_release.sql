@@ -68,3 +68,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.12');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20013, '2.0.13', '/api/v1/app/apk', '更名九格；委托触发提醒弹窗；精简表格展示'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.13');
+
+-- v2.0.14：设置页重新设计，仅保留检查更新与退出登录；移除主题切换（仅浅色）与数据库切换。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20014, '2.0.14', '/api/v1/app/apk', '设置页全新布局：仅保留检查更新与退出登录，移除主题与数据库切换'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.14');

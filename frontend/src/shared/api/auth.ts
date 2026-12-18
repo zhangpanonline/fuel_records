@@ -1,5 +1,5 @@
 /** 认证/账号接口 — 供登录页与设置页共用 */
-import { getBaseUrl, getDbEnv, getToken, setTokens, clearToken, createApiClient } from './client'
+import { getBaseUrl, getToken, setTokens, clearToken, createApiClient } from './client'
 // 官方概念：createApiClient 是批 5 的共享工厂，内部挂了信封拆包拦截器
 // 当前实现：删掉 import axios（不再自己 create），改用共享工厂；其余 import 不变
 import type { TokenResponse, UserInfo } from '@/shared/types/common'
@@ -11,7 +11,7 @@ function authClient() {
     baseURL: `${getBaseUrl()}/api/v1`,
     headers: {
       ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
-      'X-Database': getDbEnv(),
+      'X-Database': 'prod',
     },
   })
 }

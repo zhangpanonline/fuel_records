@@ -1,6 +1,6 @@
 /** 网格套利领域 API — 走主应用共享 client（自动带 token / X-Database / 401 续期）。 */
 import axios from 'axios'
-import { createApiClient, getBaseUrl, getDbEnv, getToken } from '@/shared/api/client'
+import { createApiClient, getBaseUrl, getToken } from '@/shared/api/client'
 import type {
   Cycle,
   CyclePayload,
@@ -17,7 +17,7 @@ function client() {
     baseURL: `${getBaseUrl()}/api/v1`,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      'X-Database': getDbEnv(),
+      'X-Database': 'prod',
     },
   })
 }

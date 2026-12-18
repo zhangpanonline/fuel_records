@@ -15,7 +15,6 @@ import axios, {
 
 // 后端只部署在 fly.io；地址可由 VITE_API_BASE_URL 覆盖（换地址无需改代码）
 const DEFAULT_BASE_URL = 'https://fuel-records.fly.dev'
-const DB_ENV_KEY = 'fuel_db_env'
 const TOKEN_KEY = 'fuel_token'
 const REFRESH_TOKEN_KEY = 'fuel_refresh_token'
 
@@ -34,14 +33,6 @@ export function setRefreshAdapterForTest(adapter?: AxiosAdapter): void {
 
 export function getBaseUrl(): string {
   return import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL
-}
-
-export function getDbEnv(): 'prod' | 'test' {
-  return localStorage.getItem(DB_ENV_KEY) === 'test' ? 'test' : 'prod'
-}
-
-export function setDbEnv(env: 'prod' | 'test'): void {
-  localStorage.setItem(DB_ENV_KEY, env)
 }
 
 export function getToken(): string | null {
@@ -119,7 +110,7 @@ async function refreshTokens(): Promise<boolean> {
         const { data } = await client.post(
           '/auth/refresh',
           { refresh_token: refreshToken },
-          { headers: { 'X-Database': getDbEnv() } },
+          { headers: { 'X-Database': 'prod' } },
         )
         // 成功响应是 {code,data,message} 信封，这里手动拆出 data（裸 axios 没有拆包拦截器）
         const body = data as { data?: { access_token: string; refresh_token: string } }

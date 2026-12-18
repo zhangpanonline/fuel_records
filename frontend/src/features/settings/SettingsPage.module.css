@@ -1,90 +1,144 @@
 .body {
-  padding-top: var(--space-5);
   max-width: 480px;
   margin: 0 auto;
+  padding: var(--space-5) 0 var(--space-6);
 }
 
-.group {
-  margin-bottom: var(--space-6);
+/* ── 品牌信息 ─────────────────────────── */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 18px 16px;
+  margin-bottom: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.groupTitle {
-  margin: 0 0 var(--space-2) var(--space-2);
+.mark {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  gap: 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+.mark span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.appName {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.version {
+  margin: 4px 0 0;
   font-size: 13px;
-  font-weight: 500;
   color: var(--text-muted);
 }
 
-.row {
+/* ── 设置卡片 ─────────────────────────── */
+.card {
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border-light);
-  font-size: 15px;
+  padding: 14px 16px;
 }
 
-.row:first-of-type {
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-}
-
-.row:last-of-type {
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  border-bottom: none;
-}
-
-.segment {
+.itemText {
   display: flex;
+  flex-direction: column;
   gap: 2px;
-  padding: 2px;
-  background: var(--surface-muted);
-  border-radius: var(--radius-sm);
+  min-width: 0;
 }
 
-.segment button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 13px;
+.itemTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
-.segment button.selected {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: var(--shadow-sm);
-}
-
-.action {
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-size: 13px;
-}
-
-.action:disabled {
-  opacity: 0.5;
-}
-
-/* 官方概念：类选择器定义检查反馈文案样式
-   当前实现：版本检查后的提示（已是最新/检查失败），弱化显示 */
-.message {
-  margin: var(--space-2) var(--space-2) 0;
-  font-size: 13px;
+.itemDesc {
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
-.logout {
-  width: 100%;
-  padding: 12px;
+.checkButton {
+  flex-shrink: 0;
+  padding: 8px 14px;
   border: none;
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.checkButton:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.checkButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.checkButton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.feedback {
+  margin: 0;
+  padding: 0 16px 14px;
+  font-size: 13px;
+  color: var(--success);
+}
+
+.feedbackError {
+  color: var(--danger);
+}
+
+.logout {
+  display: block;
+  width: 100%;
+  padding: 15px 16px;
+  border: none;
+  background: transparent;
   color: var(--danger);
   font-size: 15px;
   font-weight: 500;
+  transition: background-color 120ms ease;
+}
+
+.logout:hover {
+  background: #fef2f2;
+}
+
+.logout:active {
+  background: #fee2e2;
 }

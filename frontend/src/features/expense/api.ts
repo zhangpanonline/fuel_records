@@ -2,7 +2,7 @@
  * expense 领域 API — 纯请求函数，不含状态管理。
  * 状态交给 hooks.ts 的 TanStack Query。
  */
-import { getBaseUrl, getDbEnv, getToken, createApiClient } from '@/shared/api/client'
+import { getBaseUrl, getToken, createApiClient } from '@/shared/api/client'
 // 官方概念：createApiClient 是批 5 的共享工厂，内部挂了信封拆包拦截器
 // 当前实现：删掉 import axios（不再自己 create），改用共享工厂；其余 import 不变
 import type {
@@ -26,7 +26,7 @@ function client() {
     baseURL: `${getBaseUrl()}/api/v1`,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      'X-Database': getDbEnv(),
+      'X-Database': 'prod',
     },
   })
 }

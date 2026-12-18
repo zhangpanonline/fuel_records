@@ -744,21 +744,19 @@
   color: var(--muted);
 }
 
-.okx-grid .point-records .records-table {
+.okx-grid .records-grid {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content;
+  justify-content: space-between;
   width: 100%;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
+  overflow: hidden;
 }
 
-.okx-grid .records-table th:first-child,
-.okx-grid .records-table td:first-child {
-  padding-left: 8px;
-}
-
-.okx-grid .records-table th:last-child,
-.okx-grid .records-table td:last-child {
-  padding-right: 8px;
+.okx-grid .records-grid .grid-row:last-child {
+  border-bottom: none;
 }
 
 /* ── 委托触发提醒弹窗 ───────────────────── */

@@ -143,3 +143,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.27');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20028, '2.0.28', '/api/v1/app/apk', '表格字号整体 +1px，收窄页面左右留白保持不横向滚动'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.28');
+
+-- v2.0.29：交易记录表同样改为子网格布局，列间距平分多余空白。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20029, '2.0.29', '/api/v1/app/apk', '交易记录表列间距平分多余空白'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.29');

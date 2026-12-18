@@ -55,51 +55,47 @@ export default function RecordsTable({ cycles, title, emptyText, onEdit }: Recor
     <div className="point-records">
       <div className="point-records-title">{title ?? `该挂单点交易记录（${cycles.length}）`}</div>
       <div className="table-scroll">
-        <table className="data-table records-table">
-          <thead>
-            <tr>
-              <th>{header('状态', 'status')}</th>
-              <th className="num">{header('投入金额', 'invest_amount')}</th>
-              <th>{header('买入时间', 'buy_time')}</th>
-              <th>{header('卖出时间', 'sell_time')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((cycle) => (
-              <tr
-                key={cycle.id}
-                className={`${onEdit ? 'record-row ' : ''}${cycle.status === 'holding' ? 'row-holding' : ''}`}
-                onClick={onEdit ? () => onEdit(cycle) : undefined}
-              >
-                <td>
-                  <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
-                    {cycle.status === 'holding' ? '持仓中' : '已平仓'}
-                  </span>
-                </td>
-                <td className="num">
-                  {fmtUsd(cycle.invest_amount)}
-                  <span className="muted"> U</span>
-                </td>
-                <td>
+        <div className="records-grid">
+          <div className="grid-row grid-head">
+            <div className="cell">{header('状态', 'status')}</div>
+            <div className="cell num">{header('投入金额', 'invest_amount')}</div>
+            <div className="cell">{header('买入时间', 'buy_time')}</div>
+            <div className="cell">{header('卖出时间', 'sell_time')}</div>
+          </div>
+          {sorted.map((cycle) => (
+            <div
+              key={cycle.id}
+              className={`grid-row ${onEdit ? 'record-row ' : ''}${cycle.status === 'holding' ? 'row-holding' : ''}`}
+              onClick={onEdit ? () => onEdit(cycle) : undefined}
+            >
+              <div className="cell">
+                <span className={`badge ${cycle.status === 'holding' ? 'holding' : 'closed'}`}>
+                  {cycle.status === 'holding' ? '持仓中' : '已平仓'}
+                </span>
+              </div>
+              <div className="cell num">
+                {fmtUsd(cycle.invest_amount)}
+                <span className="muted"> U</span>
+              </div>
+              <div className="cell">
+                <span className="trade-datetime">
+                  <span>{fmtDate(cycle.buy_time)}</span>
+                  <span className="trade-datetime-time">{fmtTime(cycle.buy_time)}</span>
+                </span>
+              </div>
+              <div className="cell">
+                {cycle.status === 'closed' ? (
                   <span className="trade-datetime">
-                    <span>{fmtDate(cycle.buy_time)}</span>
-                    <span className="trade-datetime-time">{fmtTime(cycle.buy_time)}</span>
+                    <span>{fmtDate(cycle.sell_time)}</span>
+                    <span className="trade-datetime-time">{fmtTime(cycle.sell_time)}</span>
                   </span>
-                </td>
-                <td>
-                  {cycle.status === 'closed' ? (
-                    <span className="trade-datetime">
-                      <span>{fmtDate(cycle.sell_time)}</span>
-                      <span className="trade-datetime-time">{fmtTime(cycle.sell_time)}</span>
-                    </span>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                ) : (
+                  <span className="muted">—</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

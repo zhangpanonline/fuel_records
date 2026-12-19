@@ -188,3 +188,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.36');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20037, '2.0.37', '/api/v1/app/apk', '移除交易记录弹窗说明文字'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.37');
+
+-- v2.0.38：交易记录弹窗加高并压缩内部间距，尽量一屏看完信息。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20038, '2.0.38', '/api/v1/app/apk', '交易记录弹窗加高，信息尽量一屏看完'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.38');

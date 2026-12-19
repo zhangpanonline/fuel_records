@@ -3,11 +3,12 @@ import { useEffect, type ReactNode } from 'react'
 interface ModalProps {
   title: string
   subtitle?: string
+  className?: string
   onClose: () => void
   children: ReactNode
 }
 
-export default function Modal({ title, subtitle, onClose, children }: ModalProps) {
+export default function Modal({ title, subtitle, className, onClose, children }: ModalProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -27,7 +28,7 @@ export default function Modal({ title, subtitle, onClose, children }: ModalProps
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <div>
             <h2>{title}</h2>

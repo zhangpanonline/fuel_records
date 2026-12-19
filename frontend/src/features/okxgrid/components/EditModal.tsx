@@ -86,7 +86,7 @@ export default function EditModal({
   }
 
   return (
-    <Modal title="交易记录" onClose={onClose}>
+    <Modal title="交易记录" className="modal-tall" onClose={onClose}>
       <form onSubmit={handleSubmit} className="form">
         <div className="form-section-title">买入信息</div>
         <div className="form-grid">

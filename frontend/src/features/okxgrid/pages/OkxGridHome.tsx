@@ -8,23 +8,18 @@ import type {
   CyclePayload,
   CycleUpdatePayload,
   GridPointState,
-  SellPayload,
 } from '../types'
 import StatCards from '../components/StatCards'
 import GridBoard from '../components/GridBoard'
 import BuyModal from '../components/BuyModal'
-import SellModal from '../components/SellModal'
 import EditModal from '../components/EditModal'
-import ManageModal from '../components/ManageModal'
 import Modal from '../components/Modal'
 import { fmtInteger, fmtUsd } from '../format'
 import { gridSellPrice } from '../calc'
 import '../okx-grid.css'
 
 type ModalState =
-  | { kind: 'manage' }
   | { kind: 'buy'; point?: GridPointState }
-  | { kind: 'sell'; cycle: Cycle }
   | { kind: 'edit'; cycle: Cycle }
   | null
 
@@ -53,12 +48,6 @@ export default function OkxGridHome() {
 
   async function handleCreate(payload: CyclePayload) {
     await api.createCycle(payload)
-    await refresh()
-    setModal(null)
-  }
-
-  async function handleSell(id: number, payload: SellPayload) {
-    await api.sellCycle(id, payload)
     await refresh()
     setModal(null)
   }
@@ -189,19 +178,9 @@ export default function OkxGridHome() {
             <GridBoard
               points={points}
               cycles={cycles}
-              onManage={() => setModal({ kind: 'manage' })}
-              onToggleActive={(point) => void handleToggleActive(point)}
-            />
-          ) : null}
-
-          {modal?.kind === 'manage' ? (
-            <ManageModal
-              points={points}
-              cycles={cycles}
-              onClose={() => setModal(null)}
               onBuy={(point) => setModal({ kind: 'buy', point })}
-              onSell={(cycle) => setModal({ kind: 'sell', cycle })}
               onEdit={(cycle) => setModal({ kind: 'edit', cycle })}
+              onToggleActive={(point) => void handleToggleActive(point)}
             />
           ) : null}
 
@@ -211,14 +190,6 @@ export default function OkxGridHome() {
               presetPoint={modal.point}
               onClose={() => setModal(null)}
               onSubmit={handleCreate}
-            />
-          ) : null}
-
-          {modal?.kind === 'sell' && config ? (
-            <SellModal
-              cycle={modal.cycle}
-              onClose={() => setModal(null)}
-              onSubmit={(payload) => handleSell(modal.cycle.id, payload)}
             />
           ) : null}
 

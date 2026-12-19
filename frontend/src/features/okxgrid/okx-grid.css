@@ -749,11 +749,39 @@
   border-bottom: 1px solid var(--line);
 }
 
-.okx-grid .point-records-title {
+.okx-grid .point-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 5px;
+}
+
+.okx-grid .point-records-title {
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
+}
+
+.okx-grid .add-record-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.okx-grid .add-record-btn:active {
+  opacity: 0.85;
 }
 
 .okx-grid .point-records-empty {

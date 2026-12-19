@@ -173,3 +173,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.33');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20034, '2.0.34', '/api/v1/app/apk', '不再计算和展示手续费，买入/卖出金额手动按实际到手填写'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.34');
+
+-- v2.0.35：移除右上角管理记录按钮；交易记录标题行右侧加号新增持仓记录，点击记录行修改或补卖出平仓。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20035, '2.0.35', '/api/v1/app/apk', '移除管理记录按钮，记录标题行加号新增持仓，点击记录修改或卖出平仓'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.35');

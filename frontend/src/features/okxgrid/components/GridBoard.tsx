@@ -8,7 +8,8 @@ import RecordsTable from './RecordsTable'
 interface GridBoardProps {
   points: GridPointState[]
   cycles: Cycle[]
-  onManage: () => void
+  onBuy: (point: GridPointState) => void
+  onEdit: (cycle: Cycle) => void
   onToggleActive: (point: GridPointState) => void
 }
 
@@ -58,7 +59,8 @@ function sortValue(row: GridRow, key: GridSortKey): number | null {
 export default function GridBoard({
   points,
   cycles,
-  onManage,
+  onBuy,
+  onEdit,
   onToggleActive,
 }: GridBoardProps) {
   const [sort, setSort] = useState<SortState<GridSortKey>>({ key: 'price', dir: 'desc' })
@@ -104,11 +106,6 @@ export default function GridBoard({
 
   return (
     <div className="card table-card">
-      <div className="board-toolbar">
-        <button type="button" className="btn primary sm" onClick={onManage}>
-          管理记录
-        </button>
-      </div>
       <div className="table-scroll">
         <div className="grid-table">
           <div className="grid-row grid-head">
@@ -187,7 +184,11 @@ export default function GridBoard({
                 </div>
                 {expanded ? (
                   <div className="point-expand-row">
-                    <RecordsTable cycles={pointCycles} />
+                    <RecordsTable
+                      cycles={pointCycles}
+                      onAdd={() => onBuy(point)}
+                      onEdit={onEdit}
+                    />
                   </div>
                 ) : null}
               </Fragment>

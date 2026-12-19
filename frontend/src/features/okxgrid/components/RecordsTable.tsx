@@ -8,6 +8,7 @@ interface RecordsTableProps {
   title?: string
   emptyText?: string
   onEdit?: (cycle: Cycle) => void
+  onAdd?: () => void
 }
 
 type RecordSortKey = 'status' | 'invest_amount' | 'buy_time' | 'sell_time'
@@ -26,7 +27,7 @@ function sortValue(cycle: Cycle, key: RecordSortKey): number | null {
 }
 
 /** 交易记录明细（默认保持接口顺序，点表头可切换排序；传入 onEdit 时点击行可编辑）。 */
-export default function RecordsTable({ cycles, title, emptyText, onEdit }: RecordsTableProps) {
+export default function RecordsTable({ cycles, title, emptyText, onEdit, onAdd }: RecordsTableProps) {
   const [sort, setSort] = useState<SortState<RecordSortKey> | null>(null)
 
   const sorted = useMemo(() => {
@@ -47,13 +48,25 @@ export default function RecordsTable({ cycles, title, emptyText, onEdit }: Recor
     )
   }
 
-  if (cycles.length === 0) {
-    return <div className="point-records-empty">{emptyText ?? '该挂单点暂无交易记录'}</div>
-  }
-
   return (
     <div className="point-records">
-      <div className="point-records-title">{title ?? `该挂单点交易记录（${cycles.length}）`}</div>
+      <div className="point-records-head">
+        <div className="point-records-title">{title ?? `该挂单点交易记录（${cycles.length}）`}</div>
+        {onAdd ? (
+          <button
+            type="button"
+            className="add-record-btn"
+            onClick={onAdd}
+            title="增加持仓记录"
+            aria-label="增加持仓记录"
+          >
+            +
+          </button>
+        ) : null}
+      </div>
+      {cycles.length === 0 ? (
+        <div className="point-records-empty">{emptyText ?? '该挂单点暂无交易记录'}</div>
+      ) : (
       <div className="table-scroll">
         <div className="records-grid">
           <div className="grid-row grid-head">
@@ -97,6 +110,7 @@ export default function RecordsTable({ cycles, title, emptyText, onEdit }: Recor
           ))}
         </div>
       </div>
+      )}
     </div>
   )
 }

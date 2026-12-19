@@ -74,33 +74,36 @@
 /* ── 统计卡片 ─────────────────────────── */
 .okx-grid .stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 20px;
 }
 .okx-grid .stat-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 16px;
+  border-radius: 12px;
+  padding: 12px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  min-width: 0;
 }
 .okx-grid .stat-label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .okx-grid .stat-value {
-  font-size: 23px;
+  font-size: clamp(15px, 4.6vw, 17px);
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
+  white-space: nowrap;
 }
 .okx-grid .stat-value small {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -669,7 +672,7 @@
     padding: 16px 14px;
   }
 .okx-grid .stat-value {
-    font-size: 20px;
+    font-size: clamp(15px, 4.6vw, 17px);
   }
 
 }

@@ -1,5 +1,5 @@
 import type { Stats } from '../types'
-import { fmtPct, fmtUsd } from '../format'
+import { fmtUsd } from '../format'
 
 export default function StatCards({ stats }: { stats: Stats }) {
   const profitClass =
@@ -14,7 +14,6 @@ export default function StatCards({ stats }: { stats: Stats }) {
           {fmtUsd(stats.total_profit)}
           <small> U</small>
         </strong>
-        <span className="stat-sub">平均循环收益率 {fmtPct(stats.avg_profit_rate)}</span>
       </div>
 
       <div className="stat-card">
@@ -23,16 +22,14 @@ export default function StatCards({ stats }: { stats: Stats }) {
           {stats.total_cycle_count}
           <small> 次</small>
         </strong>
-        <span className="stat-sub">各网格点已完成循环合计</span>
       </div>
 
       <div className="stat-card">
         <span className="stat-label">当前持仓</span>
         <strong className="stat-value">
           {stats.holding_count}
-          <small> 个网格点</small>
+          <small> 个</small>
         </strong>
-        <span className="stat-sub">持仓投入 {fmtUsd(stats.holding_invest_amount)} U</span>
       </div>
     </section>
   )

@@ -30,7 +30,6 @@ export default function EditModal({
     if (cycle.status === 'closed' && cycle.sell_net != null) return inputNumber(cycle.sell_net)
     return ''
   })
-  const [note, setNote] = useState(cycle.note ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -79,7 +78,6 @@ export default function EditModal({
         sell_time: hasSell ? fromLocalInputValue(sellTime) : null,
         sell_amount: hasSell ? sellValue : null,
         sell_fill_price: null,
-        note: note.trim() ? note.trim() : null,
       })
     } catch (err) {
       setError(getErrorMessage(err, '保存失败'))
@@ -141,17 +139,6 @@ export default function EditModal({
               value={sellAmount}
               onChange={(e) => setSellAmount(e.target.value)}
               inputMode="decimal"
-            />
-          </label>
-
-          <label className="field field-full">
-            <span>备注（可选）</span>
-            <textarea
-              rows={2}
-              maxLength={500}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="补充说明"
             />
           </label>
         </div>

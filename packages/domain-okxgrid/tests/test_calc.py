@@ -70,6 +70,26 @@ def test_sell_at_target_taker_yields_10_percent_net() -> None:
     assert abs(m.profit_rate - Decimal("0.10")) < Decimal("1e-15")
 
 
+def test_sell_amount_mode_ignores_fees() -> None:
+    m = compute_metrics(
+        invest_amount=Decimal("100"),
+        buy_fill_price=Decimal("1500"),
+        buy_fee_type="maker",
+        buy_time=BUY_TIME,
+        sell_fill_price=None,
+        sell_fee_type=None,
+        sell_time=SELL_TIME,
+        sell_amount=Decimal("112.5"),
+    )
+    assert m.status == "closed"
+    assert m.profit == Decimal("12.5")
+    assert m.profit_rate == Decimal("0.125")
+    assert m.sell_net == Decimal("112.5")
+    assert m.buy_fee == Decimal("0")
+    assert m.sell_fee == Decimal("0")
+    assert m.meets_target is True
+
+
 def test_sell_at_fixed_table_price_is_meeting_target() -> None:
     m = compute_metrics(
         invest_amount=Decimal("100"),

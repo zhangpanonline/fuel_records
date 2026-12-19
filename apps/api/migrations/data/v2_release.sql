@@ -168,3 +168,8 @@ WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.32');
 INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
 SELECT 20033, '2.0.33', '/api/v1/app/apk', '固定卖出价改为向上取整到个位（不保留小数）'
 WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.33');
+
+-- v2.0.34：移除手续费计算与展示；买入金额、卖出金额均手动输入，按实际支出/到手金额计算收益。
+INSERT INTO app_versions (version_code, version_name, apk_url, release_notes)
+SELECT 20034, '2.0.34', '/api/v1/app/apk', '不再计算和展示手续费，买入/卖出金额手动按实际到手填写'
+WHERE NOT EXISTS (SELECT 1 FROM app_versions WHERE version_name = '2.0.34');

@@ -30,6 +30,7 @@ class CycleCreate(BaseModel):
     buy_fee_type: FeeType = "maker"
     sell_time: datetime | None = None
     sell_fill_price: Decimal | None = Field(default=None, gt=0)
+    sell_amount: Decimal | None = Field(default=None, gt=0)
     sell_fee_type: FeeType | None = None
     note: str | None = Field(default=None, max_length=500)
 
@@ -46,29 +47,38 @@ class CycleCreate(BaseModel):
 
     @model_validator(mode="after")
     def _check_sell_pair(self) -> "CycleCreate":
-        if (self.sell_time is None) != (self.sell_fill_price is None):
-            raise ValueError("卖出时间与卖出成交价必须同时填写或同时留空")
-        if self.sell_time is not None:
-            if self.sell_fee_type is None:
-                self.sell_fee_type = "maker"
-            if self.sell_time < self.buy_time:
-                raise ValueError("卖出时间不能早于买入时间")
-        else:
+        if self.sell_time is None:
+            if self.sell_amount is not None or self.sell_fill_price is not None:
+                raise ValueError("卖出时间与卖出金额必须同时填写或同时留空")
             self.sell_fee_type = None
+            return self
+        if self.sell_amount is None and self.sell_fill_price is None:
+            raise ValueError("卖出时间与卖出金额必须同时填写或同时留空")
+        if self.sell_fee_type is None:
+            self.sell_fee_type = "maker"
+        if self.sell_time < self.buy_time:
+            raise ValueError("卖出时间不能早于买入时间")
         return self
 
 
 class CycleSell(BaseModel):
-    """记录卖出：把持仓中的循环补全为已平仓。"""
+    """记录卖出：把持仓中的循环补全为已平仓（金额制按实际到手金额，无需手续费）。"""
 
     sell_time: datetime
-    sell_fill_price: Decimal = Field(gt=0)
-    sell_fee_type: FeeType = "maker"
+    sell_amount: Decimal | None = Field(default=None, gt=0)
+    sell_fill_price: Decimal | None = Field(default=None, gt=0)
+    sell_fee_type: FeeType | None = "maker"
 
     @field_validator("sell_time")
     @classmethod
     def _normalize_time(cls, v: datetime) -> datetime:
         return ensure_utc(v)
+
+    @model_validator(mode="after")
+    def _check_amount(self) -> "CycleSell":
+        if self.sell_amount is None and self.sell_fill_price is None:
+            raise ValueError("卖出金额必须大于 0")
+        return self
 
 
 class PointActiveUpdate(BaseModel):
@@ -87,6 +97,7 @@ class CycleUpdate(BaseModel):
     buy_fee_type: FeeType | None = None
     sell_time: datetime | None = None
     sell_fill_price: Decimal | None = Field(default=None, gt=0)
+    sell_amount: Decimal | None = Field(default=None, gt=0)
     sell_fee_type: FeeType | None = None
     note: str | None = Field(default=None, max_length=500)
 

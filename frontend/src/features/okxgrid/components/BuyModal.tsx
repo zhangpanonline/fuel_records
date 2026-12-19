@@ -1,26 +1,24 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import Modal from './Modal'
 import { getErrorMessage } from '../api'
-import type { CyclePayload, FeeType, GridConfig, GridPointState } from '../types'
-import { gridSellPrice, previewBuy } from '../calc'
+import type { CyclePayload, GridPointState } from '../types'
+import { gridSellPrice } from '../calc'
 import { fmtInteger, fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
 
 interface BuyModalProps {
-  config: GridConfig
   points: GridPointState[]
   presetPoint?: GridPointState
   onClose: () => void
   onSubmit: (payload: CyclePayload) => Promise<void>
 }
 
-export default function BuyModal({ config, points, presetPoint, onClose, onSubmit }: BuyModalProps) {
+export default function BuyModal({ points, presetPoint, onClose, onSubmit }: BuyModalProps) {
   const sortedPoints = useMemo(() => [...points].sort((a, b) => b.price - a.price), [points])
   const initialPoint = presetPoint ?? sortedPoints.find((p) => p.price === 1500) ?? sortedPoints[0]
 
   const [gridPrice, setGridPrice] = useState(initialPoint.price)
   const [investAmount, setInvestAmount] = useState(inputNumber(initialPoint.next_invest_amount))
   const [buyTime, setBuyTime] = useState(toLocalInputValue(new Date()))
-  const [buyFeeType, setBuyFeeType] = useState<FeeType>('maker')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -29,9 +27,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
   const conflict = point.status === 'holding'
 
   const invest = Number(investAmount)
-  const fillPrice = gridPrice
   const sellTarget = gridSellPrice(gridPrice)
-  const preview = invest > 0 ? previewBuy(config, invest, fillPrice, buyFeeType) : null
 
   function handleGridChange(nextPrice: number) {
     setGridPrice(nextPrice)
@@ -49,7 +45,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
       return
     }
     if (!(invest > 0)) {
-      setError('投入金额必须大于 0')
+      setError('买入金额必须大于 0')
       return
     }
     if (!buyTime) {
@@ -62,8 +58,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
         grid_price: gridPrice,
         invest_amount: invest,
         buy_time: fromLocalInputValue(buyTime),
-        buy_fill_price: fillPrice,
-        buy_fee_type: buyFeeType,
+        buy_fill_price: gridPrice,
         note: note.trim() ? note.trim() : null,
       })
     } catch (err) {
@@ -75,7 +70,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
   return (
     <Modal
       title="记录买入"
-      subtitle={`网格点 ${gridPrice} U · 初始投入 ${config.initial_invest_amount} U 起，卖出后本金+盈利滚动`}
+      subtitle={`网格点 ${gridPrice} U（固定买入价）· 固定净 10% 卖出价 ${sellTarget} U`}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="form">
@@ -97,7 +92,7 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
           </label>
 
           <label className="field">
-            <span>投入金额（USDT）</span>
+            <span>买入金额（USDT · 实际支出）</span>
             <input
               type="number"
               min="0"
@@ -108,26 +103,13 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
             />
             <small className="field-hint">
               默认 {point.next_invest_amount} U
-              {point.cycle_count > 0 ? '（上次卖出回款：本金+盈利）' : '（该点初始投入）'}
+              {point.cycle_count > 0 ? '（上次卖出到手金额）' : '（该点初始投入）'}
             </small>
           </label>
 
           <label className="field">
             <span>买入时间</span>
             <input type="datetime-local" value={buyTime} onChange={(e) => setBuyTime(e.target.value)} />
-          </label>
-
-          <label className="field">
-            <span>买入成交价（USDT · 固定）</span>
-            <input type="number" value={gridPrice} disabled readOnly />
-          </label>
-
-          <label className="field">
-            <span>买入手续费类型</span>
-            <select value={buyFeeType} onChange={(e) => setBuyFeeType(e.target.value as FeeType)}>
-              <option value="maker">挂单 Maker（0.08%）</option>
-              <option value="taker">吃单 Taker（0.10%）</option>
-            </select>
           </label>
 
           <label className="field">
@@ -149,24 +131,19 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
         ) : null}
 
         <div className="preview">
-          <div className="preview-title">固定价格与手续费测算</div>
+          <div className="preview-title">买入信息</div>
           <div className="preview-row">
-            <span>买入成交价（固定）</span>
-            <b>{fmtUsd(gridPrice)} U</b>
+            <span>买入金额（实际支出）</span>
+            <b>{invest > 0 ? `${fmtUsd(invest)} U` : '—'}</b>
           </div>
           <div className="preview-row">
-            <span>净 10% 卖出价（固定）</span>
+            <span>固定买入价</span>
+            <b>{fmtInteger(gridPrice)} U</b>
+          </div>
+          <div className="preview-row">
+            <span>固定净 10% 卖出价</span>
             <b>{fmtInteger(sellTarget)} U</b>
           </div>
-          <div className="preview-row">
-            <span>买入手续费（{buyFeeType === 'maker' ? '挂单 0.08%' : '吃单 0.10%'}）</span>
-            <b>{fmtUsd(preview?.buyFee, 4)} U</b>
-          </div>
-          <div className="preview-row">
-            <span>实际买到数量</span>
-            <b>{preview ? preview.buyQty.toFixed(6) : '—'} ETH</b>
-          </div>
-          <p className="preview-note">买入价与卖出价均按内置固定价格表执行，无需手动填写。</p>
         </div>
 
         {error ? <p className="alert error">{error}</p> : null}
@@ -175,8 +152,8 @@ export default function BuyModal({ config, points, presetPoint, onClose, onSubmi
           <button type="button" className="btn ghost" onClick={onClose}>
             取消
           </button>
-          <button type="submit" className="btn primary" disabled={submitting || conflict}>
-            {submitting ? '保存中…' : '保存买入记录'}
+          <button type="submit" className="btn primary" disabled={submitting}>
+            {submitting ? '保存中…' : '确认买入'}
           </button>
         </div>
       </form>

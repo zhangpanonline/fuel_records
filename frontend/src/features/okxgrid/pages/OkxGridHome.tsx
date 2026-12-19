@@ -207,7 +207,6 @@ export default function OkxGridHome() {
 
           {modal?.kind === 'buy' && config ? (
             <BuyModal
-              config={config}
               points={points}
               presetPoint={modal.point}
               onClose={() => setModal(null)}
@@ -217,7 +216,6 @@ export default function OkxGridHome() {
 
           {modal?.kind === 'sell' && config ? (
             <SellModal
-              config={config}
               cycle={modal.cycle}
               onClose={() => setModal(null)}
               onSubmit={(payload) => handleSell(modal.cycle.id, payload)}
@@ -226,7 +224,6 @@ export default function OkxGridHome() {
 
           {modal?.kind === 'edit' && config ? (
             <EditModal
-              config={config}
               cycle={modal.cycle}
               points={points}
               onClose={() => setModal(null)}

@@ -40,6 +40,7 @@ def metrics_for(cycle: TradeCycle) -> CycleMetrics:
         sell_fill_price=dec(cycle.sell_fill_price) if cycle.sell_fill_price is not None else None,
         sell_fee_type=cycle.sell_fee_type,
         sell_time=ensure_utc(cycle.sell_time) if cycle.sell_time is not None else None,
+        sell_amount=dec(cycle.sell_amount) if cycle.sell_amount is not None else None,
     )
 
 
@@ -60,6 +61,7 @@ def serialize_cycle(cycle: TradeCycle) -> dict[str, object]:
         "buy_fee_type": cycle.buy_fee_type,
         "sell_time": ensure_utc(cycle.sell_time) if cycle.sell_time is not None else None,
         "sell_fill_price": _round(cycle.sell_fill_price),
+        "sell_amount": _round(cycle.sell_amount),
         "sell_fee_type": cycle.sell_fee_type,
         "note": cycle.note,
         "status": m.status,
@@ -295,6 +297,7 @@ async def create_cycle(
         buy_fee_type=payload.buy_fee_type,
         sell_time=payload.sell_time,
         sell_fill_price=payload.sell_fill_price,
+        sell_amount=payload.sell_amount,
         sell_fee_type=payload.sell_fee_type,
         note=payload.note,
     )
@@ -316,6 +319,7 @@ async def sell_cycle(
 
     cycle.sell_time = payload.sell_time
     cycle.sell_fill_price = payload.sell_fill_price
+    cycle.sell_amount = payload.sell_amount
     cycle.sell_fee_type = payload.sell_fee_type
     await session.flush()
     await session.refresh(cycle)
@@ -332,11 +336,11 @@ async def update_cycle(
     for field, value in data.items():
         setattr(cycle, field, value)
 
-    # 卖出字段必须成对出现；两字段都空 = 持仓中
-    if cycle.sell_time is None and cycle.sell_fill_price is None:
+    # 卖出字段必须成对出现；卖出时间与金额都空 = 持仓中
+    if cycle.sell_time is None and cycle.sell_fill_price is None and cycle.sell_amount is None:
         cycle.sell_fee_type = None
-    elif cycle.sell_time is None or cycle.sell_fill_price is None:
-        raise OkxGridConflict("卖出时间与卖出成交价必须同时填写或同时留空")
+    elif cycle.sell_time is None or (cycle.sell_fill_price is None and cycle.sell_amount is None):
+        raise OkxGridConflict("卖出时间与卖出金额必须同时填写或同时留空")
     else:
         if cycle.sell_fee_type is None:
             cycle.sell_fee_type = "maker"

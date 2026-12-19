@@ -34,15 +34,6 @@ export default function StatCards({ stats }: { stats: Stats }) {
         </strong>
         <span className="stat-sub">持仓投入 {fmtUsd(stats.holding_invest_amount)} U</span>
       </div>
-
-      <div className="stat-card">
-        <span className="stat-label">累计手续费</span>
-        <strong className="stat-value">
-          {fmtUsd(stats.total_fees)}
-          <small> U</small>
-        </strong>
-        <span className="stat-sub">挂单 0.08% · 吃单 0.10%</span>
-      </div>
     </section>
   )
 }

@@ -75,14 +75,41 @@ def compute_metrics(
     sell_fill_price: Decimal | None,
     sell_fee_type: str | None,
     sell_time: datetime | None,
+    sell_amount: Decimal | None = None,
 ) -> CycleMetrics:
-    """根据记录原始字段计算手续费、净收益、10% 目标价与达标校验。"""
+    """根据记录原始字段计算收益、10% 目标价与达标校验。
+
+    新流程使用实际到手金额（sell_amount）：不计手续费，净收益 = 卖出金额 - 买入金额。
+    历史记录未填 sell_amount 时保留原手续费/成交价口径。
+    """
     buy_rate = FEE_RATES[buy_fee_type]
     buy_fee = invest_amount * buy_rate
     buy_qty = (invest_amount - buy_fee) / buy_fill_price
 
     target_maker = target_sell_price(buy_fill_price, buy_fee_type, "maker")
     target_taker = target_sell_price(buy_fill_price, buy_fee_type, "taker")
+
+    if sell_amount is not None and sell_time is not None:
+        profit = sell_amount - invest_amount
+        profit_rate = profit / invest_amount if invest_amount > 0 else Decimal("0")
+        duration = (ensure_utc(sell_time) - ensure_utc(buy_time)).total_seconds()
+        return CycleMetrics(
+            status="closed",
+            buy_fee_rate=Decimal("0"),
+            buy_fee=Decimal("0"),
+            buy_qty=invest_amount / buy_fill_price if buy_fill_price > 0 else Decimal("0"),
+            sell_fee_rate=Decimal("0"),
+            sell_gross=sell_amount,
+            sell_fee=Decimal("0"),
+            sell_net=sell_amount,
+            profit=profit,
+            profit_rate=profit_rate,
+            meets_target=profit_rate >= (TAKE_PROFIT_RATE - TARGET_EPS),
+            target_sell_price_maker=target_maker,
+            target_sell_price_taker=target_taker,
+            target_sell_price=target_maker,
+            cycle_duration_seconds=duration,
+        )
 
     is_closed = sell_time is not None and sell_fill_price is not None
     if not is_closed:

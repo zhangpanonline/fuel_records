@@ -1,18 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import Modal from './Modal'
 import { getErrorMessage } from '../api'
-import type {
-  Cycle,
-  CycleUpdatePayload,
-  FeeType,
-  GridConfig,
-  GridPointState,
-} from '../types'
-import { previewSell } from '../calc'
+import type { Cycle, CycleUpdatePayload, GridPointState } from '../types'
 import { fmtPct, fmtUsd, fromLocalInputValue, inputNumber, toLocalInputValue } from '../format'
 
 interface EditModalProps {
-  config: GridConfig
   cycle: Cycle
   points: GridPointState[]
   onClose: () => void
@@ -21,7 +13,6 @@ interface EditModalProps {
 }
 
 export default function EditModal({
-  config,
   cycle,
   points,
   onClose,
@@ -33,46 +24,38 @@ export default function EditModal({
   const [gridPrice, setGridPrice] = useState(cycle.grid_price)
   const [investAmount, setInvestAmount] = useState(inputNumber(cycle.invest_amount))
   const [buyTime, setBuyTime] = useState(toLocalInputValue(cycle.buy_time))
-  const [buyFillPrice, setBuyFillPrice] = useState(inputNumber(cycle.buy_fill_price, 4))
-  const [buyFeeType, setBuyFeeType] = useState<FeeType>(cycle.buy_fee_type)
   const [sellTime, setSellTime] = useState(cycle.sell_time ? toLocalInputValue(cycle.sell_time) : '')
-  const [sellFillPrice, setSellFillPrice] = useState(
-    cycle.sell_fill_price != null ? inputNumber(cycle.sell_fill_price, 4) : '',
-  )
-  const [sellFeeType, setSellFeeType] = useState<FeeType>(cycle.sell_fee_type ?? 'maker')
+  const [sellAmount, setSellAmount] = useState(() => {
+    if (cycle.sell_amount != null) return inputNumber(cycle.sell_amount)
+    if (cycle.status === 'closed' && cycle.sell_net != null) return inputNumber(cycle.sell_net)
+    return ''
+  })
   const [note, setNote] = useState(cycle.note ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const invest = Number(investAmount)
-  const fillPrice = Number(buyFillPrice)
   const hasSellTime = sellTime.trim() !== ''
-  const hasSellPrice = sellFillPrice.trim() !== ''
-  const hasSell = hasSellTime && hasSellPrice
-  const sellPrice = Number(sellFillPrice)
-
-  const preview =
-    hasSell && invest > 0 && fillPrice > 0 && sellPrice > 0
-      ? previewSell(config, invest, fillPrice, buyFeeType, sellPrice, sellFeeType)
-      : null
+  const hasSellAmount = sellAmount.trim() !== ''
+  const hasSell = hasSellTime && hasSellAmount
+  const sellValue = Number(sellAmount)
+  const profit = hasSell && invest > 0 && sellValue > 0 ? sellValue - invest : null
+  const profitRate = profit !== null && invest > 0 ? profit / invest : null
+  const meetsTarget = profitRate !== null ? profitRate >= 0.1 - 1e-9 : false
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     if (!(invest > 0)) {
-      setError('投入金额必须大于 0')
-      return
-    }
-    if (!(fillPrice > 0)) {
-      setError('买入成交价必须大于 0')
+      setError('买入金额必须大于 0')
       return
     }
     if (!buyTime) {
       setError('请选择买入时间')
       return
     }
-    if (hasSellTime !== hasSellPrice) {
-      setError('卖出时间与卖出成交价必须同时填写或同时留空')
+    if (hasSellTime !== hasSellAmount) {
+      setError('卖出时间与卖出金额必须同时填写或同时留空')
       return
     }
     if (hasSell) {
@@ -80,8 +63,8 @@ export default function EditModal({
         setError('卖出时间不能早于买入时间')
         return
       }
-      if (!(sellPrice > 0)) {
-        setError('卖出成交价必须大于 0')
+      if (!(sellValue > 0)) {
+        setError('卖出金额必须大于 0')
         return
       }
     }
@@ -92,11 +75,10 @@ export default function EditModal({
         grid_price: gridPrice,
         invest_amount: invest,
         buy_time: fromLocalInputValue(buyTime),
-        buy_fill_price: fillPrice,
-        buy_fee_type: buyFeeType,
+        buy_fill_price: gridPrice,
         sell_time: hasSell ? fromLocalInputValue(sellTime) : null,
-        sell_fill_price: hasSell ? sellPrice : null,
-        sell_fee_type: hasSell ? sellFeeType : null,
+        sell_amount: hasSell ? sellValue : null,
+        sell_fill_price: null,
         note: note.trim() ? note.trim() : null,
       })
     } catch (err) {
@@ -106,7 +88,7 @@ export default function EditModal({
   }
 
   return (
-    <Modal title="编辑交易记录" subtitle="所有记录字段随时可改；卖出时间与卖出成交价都留空即恢复为持仓中" onClose={onClose}>
+    <Modal title="编辑交易记录" subtitle="所有记录字段随时可改；卖出时间与卖出金额都留空即恢复为持仓中" onClose={onClose}>
       <form onSubmit={handleSubmit} className="form">
         <div className="form-section-title">买入信息</div>
         <div className="form-grid">
@@ -122,7 +104,7 @@ export default function EditModal({
           </label>
 
           <label className="field">
-            <span>投入金额（USDT）</span>
+            <span>买入金额（USDT · 实际支出）</span>
             <input
               type="number"
               min="0"
@@ -136,26 +118,6 @@ export default function EditModal({
           <label className="field">
             <span>买入时间</span>
             <input type="datetime-local" value={buyTime} onChange={(e) => setBuyTime(e.target.value)} />
-          </label>
-
-          <label className="field">
-            <span>实际买入成交价（USDT）</span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={buyFillPrice}
-              onChange={(e) => setBuyFillPrice(e.target.value)}
-              inputMode="decimal"
-            />
-          </label>
-
-          <label className="field">
-            <span>买入手续费类型</span>
-            <select value={buyFeeType} onChange={(e) => setBuyFeeType(e.target.value as FeeType)}>
-              <option value="maker">挂单 Maker（0.08%）</option>
-              <option value="taker">吃单 Taker（0.10%）</option>
-            </select>
           </label>
         </div>
 
@@ -171,23 +133,15 @@ export default function EditModal({
           </label>
 
           <label className="field">
-            <span>实际卖出成交价（USDT）</span>
+            <span>卖出金额（USDT · 实际到手）</span>
             <input
               type="number"
               min="0"
               step="0.01"
-              value={sellFillPrice}
-              onChange={(e) => setSellFillPrice(e.target.value)}
+              value={sellAmount}
+              onChange={(e) => setSellAmount(e.target.value)}
               inputMode="decimal"
             />
-          </label>
-
-          <label className="field">
-            <span>卖出手续费类型</span>
-            <select value={sellFeeType} onChange={(e) => setSellFeeType(e.target.value as FeeType)}>
-              <option value="maker">挂单 Maker（0.08%）</option>
-              <option value="taker">吃单 Taker（0.10%）</option>
-            </select>
           </label>
 
           <label className="field field-full">
@@ -204,27 +158,31 @@ export default function EditModal({
 
         <div className="preview">
           <div className="preview-title">实时测算</div>
-          {preview ? (
+          {profit !== null && profitRate !== null ? (
             <>
               <div className="preview-row">
-                <span>手续费合计（买 + 卖）</span>
-                <b>{fmtUsd(preview.buyFee + (preview.sellFee ?? 0), 4)} U</b>
+                <span>买入金额</span>
+                <b>{fmtUsd(invest)} U</b>
+              </div>
+              <div className="preview-row">
+                <span>卖出金额（实际到手）</span>
+                <b>{fmtUsd(sellValue)} U</b>
               </div>
               <div className="preview-row">
                 <span>净收益</span>
-                <b className={preview.profit! >= 0 ? 'profit' : 'loss'}>
-                  {preview.profit! >= 0 ? '+' : ''}
-                  {fmtUsd(preview.profit)} U（{fmtPct(preview.profitRate)}）
+                <b className={profit >= 0 ? 'profit' : 'loss'}>
+                  {profit >= 0 ? '+' : ''}
+                  {fmtUsd(profit)} U（{fmtPct(profitRate)}）
                 </b>
               </div>
               <div className="preview-row">
-                <span>净回款 / 下一次投入金额</span>
-                <b>{fmtUsd(preview.sellNet)} U</b>
+                <span>下一次买入金额</span>
+                <b>{fmtUsd(sellValue)} U</b>
               </div>
               <div className="preview-row">
                 <span>10% 净盈利校验</span>
-                <span className={`badge ${preview.meetsTarget ? 'ok' : 'fail'}`}>
-                  {preview.meetsTarget ? '达标 ≥10%' : '未达标'}
+                <span className={`badge ${meetsTarget ? 'ok' : 'fail'}`}>
+                  {meetsTarget ? '达标 ≥10%' : '未达标'}
                 </span>
               </div>
             </>

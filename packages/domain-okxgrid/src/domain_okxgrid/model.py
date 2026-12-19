@@ -44,6 +44,9 @@ class TradeCycle(Base, IDMixin, TimestampMixin):
     sell_fill_price: Mapped[Decimal | None] = mapped_column(
         Numeric(20, 8), nullable=True, comment="实际卖出成交价（USDT）"
     )
+    sell_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(20, 8), nullable=True, comment="实际卖出到手金额（USDT）"
+    )
     sell_fee_type: Mapped[str | None] = mapped_column(
         String(10), nullable=True, comment="卖出手续费类型 maker/taker"
     )

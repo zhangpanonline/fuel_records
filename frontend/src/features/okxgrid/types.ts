@@ -20,6 +20,7 @@ export interface Cycle {
   buy_fee_type: FeeType
   sell_time: string | null
   sell_fill_price: number | null
+  sell_amount: number | null
   sell_fee_type: FeeType | null
   note: string | null
   status: 'holding' | 'closed'
@@ -76,20 +77,19 @@ export interface CyclePayload {
   invest_amount: number
   buy_time: string
   buy_fill_price: number
-  buy_fee_type: FeeType
-  sell_time?: string | null
-  sell_fill_price?: number | null
-  sell_fee_type?: FeeType | null
   note?: string | null
 }
 
 export interface SellPayload {
   sell_time: string
-  sell_fill_price: number
-  sell_fee_type: FeeType
+  sell_amount: number
 }
 
-export type CycleUpdatePayload = Partial<CyclePayload>
+export type CycleUpdatePayload = Partial<CyclePayload> & {
+  sell_time?: string | null
+  sell_amount?: number | null
+  sell_fill_price?: number | null
+}
 
 export interface Ticker {
   price: number
